@@ -767,7 +767,7 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .ad-banner {
   width: 100%;
-  max-width: 100%;
+  max-width: 1200px;
   margin-inline: auto;
   border-radius: 12px;
   overflow: hidden;
@@ -791,15 +791,20 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .ad-banner img {
   width: 100%;
-  height: 72px;
+  height: auto;
+  aspect-ratio: 8 / 1;
   display: block;
   object-fit: cover;
   object-position: center;
 }
 
 @media (max-width: 767px) {
+  .ad-banner {
+    max-width: 100%;
+  }
+
   .ad-banner img {
-    height: 48px;
+    aspect-ratio: 10 / 1;
   }
 }
 

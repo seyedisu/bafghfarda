@@ -44,13 +44,13 @@ class Ad(models.Model):
     desktop_image = models.ImageField(
         upload_to="ads/%Y/%m/%d",
         verbose_name="بنر دسکتاپ",
-        help_text="بنر باید به صورت نواری و کشیده باشد (عرض زیاد و ارتفاع کم؛ مثلاً ۱۲۰۰×۱۵۰ پیکسل).",
+        help_text="بنر دسکتاپ را با ابعاد ۱۲۰۰×۱۵۰ پیکسل (نسبت ۸:۱) آپلود کنید.",
         validators=[MaxSizeValidator(300)],
     )
     mobile_image = models.ImageField(
         upload_to="ads/%Y/%m/%d",
         verbose_name="بنر موبایل",
-        help_text="بنر باید به صورت نواری و کشیده باشد (عرض زیاد و ارتفاع کم؛ مثلاً ۱۲۰۰×۱۵۰ پیکسل).",
+        help_text="بنر موبایل را با ابعاد ۸۰۰×۸۰ پیکسل (نسبت ۱۰:۱) آپلود کنید.",
         validators=[MaxSizeValidator(300)],
     )
     link = models.CharField(max_length=500, blank=True, null=True, verbose_name="لینک")
