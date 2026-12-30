@@ -43,6 +43,7 @@ def report_list(request):
         {
             "page_obj": page_obj,
             "interactive_ad": Ad.active_for(AdLocations.INTERACTIVE),
+            "is_moderator": services.can_moderate_reports(request.user),
         },
     )
 

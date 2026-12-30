@@ -10,6 +10,7 @@
     </div>
     <div class="p-4">
       <span class="text-xs font-bold text-[var(--orange)]">گزارش شهروندی</span>
+      <span class="meta"> · خبرنگار: {% if report.is_anonymous and not is_moderator %}ناشناس{% else %}{{ report.real_author_name }}{% endif %}</span>
       <h3 class="text-base font-extrabold leading-7 mt-2 mb-2">{{ report.title }}</h3>
       {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
       <p class="text-sm leading-6 text-[var(--muted)] m-0">{{ report.body|truncatechars:140 }}</p>
