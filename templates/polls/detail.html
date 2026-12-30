@@ -27,7 +27,7 @@
   {% endif %}
 
   <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
-    <span id="post-date" class="post-date">{{ poll.start_at|jalali_datetime }}</span>
+    <span id="post-date" class="post-date" data-date="{{ poll.start_at|date:'Y/m/d H:i' }}">{{ poll.start_at|jalali_datetime }}</span>
     <span>بازدید: {{ poll.views }}</span>
     {% if poll.is_ended %}
       <span>پایان یافته</span>

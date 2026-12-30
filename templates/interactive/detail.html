@@ -88,7 +88,7 @@
     <span>خبرنگار: {{ report.author_name }}</span>
     {% if is_moderator and report.is_anonymous %}<span>فرستنده واقعی (فقط مدیران): {{ report.real_author_name }}</span>{% endif %}
     <span>بازدید: {{ report.views }}</span>
-    <span class="post-date">{{ report.created_at|jalali_datetime }}</span>
+    <span class="post-date" data-date="{{ report.created_at|date:'Y/m/d H:i' }}">{{ report.created_at|jalali_datetime }}</span>
   </div>
 
   {% if report.image %}

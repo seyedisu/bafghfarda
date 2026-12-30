@@ -47,7 +47,7 @@
                 </a>
                 <div class="hero-meta">
                   {% if special_post.post.category %}<span class="hero-category">{{ special_post.post.category.name }}</span>{% endif %}
-                  <span>{{ special_post.post.publish_date|jalali }}</span>
+                  <span class="post-date" data-date="{{ special_post.post.publish_date|date:'Y/m/d' }}">{{ special_post.post.publish_date|jalali }}</span>
                 </div>
                 <a href="{{ special_post.post.get_absolute_url }}" class="hero-cta">مشاهده خبر ویژه</a>
               </div>

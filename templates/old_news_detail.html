@@ -14,7 +14,7 @@
   <p class="text-lg leading-9 text-[var(--muted)] border-r-4 border-r-[var(--orange)] pr-4">{{ post.post_excerpt }}</p>
 
   <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
-    <span id="post-date" class="post-date">{{ post.post_date|jalali_datetime }}</span>
+    <span id="post-date" class="post-date" data-date="{{ post.post_date|date:'Y/m/d H:i' }}">{{ post.post_date|jalali_datetime }}</span>
   </div>
 
   <div class="mt-7 space-y-5 text-[1.03rem] leading-9">

@@ -1,3 +1,5 @@
+import heapq
+
 from django.shortcuts import render
 from django.core.paginator import Paginator
 from django.db.models import Count
@@ -58,34 +60,61 @@ class CombinedPostList:
         return items
 
 class HomeFeed:
-    """Paginated home feed: active polls first, then new and old posts."""
+    """Paginated home feed: active polls and posts merged by date (newest first)."""
 
     def __init__(self, polls, combined):
         self.polls = list(polls)
         self.combined = combined
+        self._total = len(self.polls) + len(combined)
+        self._cache = []
+        self._iter = None
 
     def __len__(self):
-        return len(self.polls) + len(self.combined)
+        return self._total
+
+    def _date_key(self, item):
+        value = getattr(item, "start_at", None)
+        if value is None:
+            value = getattr(item, "publish_date", None)
+        if value is None:
+            value = getattr(item, "post_date", None)
+        if value is None:
+            value = timezone.now()
+        if timezone.is_naive(value):
+            value = timezone.make_aware(value)
+        return value
+
+    def _post_streams(self):
+        combined = self.combined
+        if hasattr(combined, "new_qs") and hasattr(combined, "old_qs"):
+            return [iter(combined.new_qs), iter(combined.old_qs)]
+        return [iter(combined)]
+
+    def _merged(self):
+        streams = [iter(self.polls), *self._post_streams()]
+        return heapq.merge(*streams, key=self._date_key, reverse=True)
+
+    def _ensure(self, count):
+        if self._iter is None:
+            self._iter = self._merged()
+        while len(self._cache) < count:
+            try:
+                self._cache.append(next(self._iter))
+            except StopIteration:
+                break
 
     def __getitem__(self, index):
-        poll_count = len(self.polls)
         if isinstance(index, slice):
             start, stop, step = index.indices(len(self))
-            items = []
-            if start < poll_count:
-                items += self.polls[start:min(stop, poll_count)]
-            if stop > poll_count:
-                combined_start = max(start, poll_count) - poll_count
-                combined_stop = stop - poll_count
-                items += self.combined[combined_start:combined_stop]
+            self._ensure(stop)
+            items = self._cache[start:stop]
             if step != 1:
                 return items[::step]
             return items
         if index < 0:
             index += len(self)
-        if index < poll_count:
-            return self.polls[index]
-        return self.combined[index - poll_count]
+        self._ensure(index + 1)
+        return self._cache[index]
 
 
 def home_page(request):

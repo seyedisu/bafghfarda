@@ -18,7 +18,7 @@
   </a>
   <div class="px-4 pb-4 mt-auto flex flex-wrap justify-between items-center gap-2">
     <span class="meta">
-      <span class="post-date">{{ report.created_at|jalali }}</span>
+      <span class="post-date" data-date="{{ report.created_at|date:'Y/m/d' }}">{{ report.created_at|jalali }}</span>
       · {{ report.views }} بازدید · 👍 {{ report.likes|default:0 }} · 👎 {{ report.dislikes|default:0 }} · 💬 {{ report.comments_count|default:0 }}
     </span>
     <a class="text-xs font-bold text-[var(--orange)] no-underline" href="{{ report.get_absolute_url }}">مطالعه</a>

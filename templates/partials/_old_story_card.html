@@ -20,7 +20,7 @@
     </div>
   </a>
   <div class="px-4 pb-4 mt-auto flex justify-between items-center gap-2">
-    <span class="meta"><span class="post-date">{{ post.post_date|jalali }}</span></span>
+    <span class="meta"><span class="post-date" data-date="{{ post.post_date|date:'Y/m/d' }}">{{ post.post_date|jalali }}</span></span>
     <a class="text-xs font-bold text-[var(--orange)] no-underline" href="{{ post.get_absolute_url }}">مطالعه</a>
   </div>
 </article>
