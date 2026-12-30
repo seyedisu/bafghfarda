@@ -27,8 +27,9 @@
             {% csrf_token %}<input type="hidden" name="action" value="approve">
             <button type="submit" class="interactive-cta">تایید</button>
           </form>
-          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" class="moderation-form">
             {% csrf_token %}<input type="hidden" name="action" value="reject">
+            <input type="text" name="reason" placeholder="دلیل رد (اختیاری)">
             <button type="submit" class="moderation-btn moderation-btn-warn">رد</button>
           </form>
         </div>
@@ -36,6 +37,13 @@
     {% empty %}
       <p class="text-[var(--muted)] m-0">گزارش در انتظاری وجود ندارد.</p>
     {% endfor %}
+    {% if pending_reports.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی گزارش‌ها">
+        {% if pending_reports.has_previous %}<a href="?reports_page={{ pending_reports.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ pending_reports.number }} از {{ pending_reports.paginator.num_pages }}</span>
+        {% if pending_reports.has_next %}<a href="?reports_page={{ pending_reports.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
   </section>
   {% endif %}
 
@@ -57,6 +65,13 @@
     {% empty %}
       <p class="text-[var(--muted)] m-0">کامنتی وجود ندارد.</p>
     {% endfor %}
+    {% if active_comments.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی کامنت‌ها">
+        {% if active_comments.has_previous %}<a href="?comments_page={{ active_comments.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ active_comments.number }} از {{ active_comments.paginator.num_pages }}</span>
+        {% if active_comments.has_next %}<a href="?comments_page={{ active_comments.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
   </section>
 
   <section class="section-panel rounded-2xl p-5">
@@ -76,6 +91,13 @@
     {% empty %}
       <p class="text-[var(--muted)] m-0">کامنت آرشیوی وجود ندارد.</p>
     {% endfor %}
+    {% if archived_comments.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی کامنت‌های آرشیوی">
+        {% if archived_comments.has_previous %}<a href="?archived_page={{ archived_comments.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ archived_comments.number }} از {{ archived_comments.paginator.num_pages }}</span>
+        {% if archived_comments.has_next %}<a href="?archived_page={{ archived_comments.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
   </section>
   {% endif %}
 </div>

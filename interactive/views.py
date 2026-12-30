@@ -217,22 +217,25 @@ def moderation_dashboard(request):
         return redirect(reverse("home:home"))
     pending_reports = []
     if can_reports:
-        pending_reports = (
+        pending_qs = (
             Report.objects.filter(status=ReportStatus.PENDING)
             .exclude(status=ReportStatus.ARCHIVED)
             .select_related("author")
-            .order_by("-created_at")[:50]
+            .order_by("-created_at")
         )
+        pending_reports = Paginator(pending_qs, 20).get_page(request.GET.get("reports_page", 1))
     archived_comments = []
     active_comments = []
     if can_comments:
-        archived_comments = Comment.objects.archived().select_related("user")[:50]
-        active_comments = (
+        archived_qs = Comment.objects.archived().select_related("user").order_by("-archived_at")
+        active_qs = (
             Comment.objects.filter(is_active=True, archived_at__isnull=True)
             .select_related("user", "content_type")
-            .order_by("-created_at")[:50]
+            .order_by("-created_at")
         )
-        for comment in list(archived_comments) + list(active_comments):
+        archived_comments = Paginator(archived_qs, 20).get_page(request.GET.get("archived_page", 1))
+        active_comments = Paginator(active_qs, 20).get_page(request.GET.get("comments_page", 1))
+        for comment in list(archived_comments.object_list) + list(active_comments.object_list):
             target = comment.target
             comment.target_title = str(target) if target is not None else "مطلب حذف‌شده"
     return render(
@@ -259,16 +262,19 @@ def report_moderate(request, pk):
         report.status = ReportStatus.APPROVED
         report.approved_at = report.approved_at or timezone.now()
         report.approved_by = request.user
+        report.rejection_reason = ""
     elif action == "reject":
         report.status = ReportStatus.REJECTED
         report.approved_at = None
         report.approved_by = request.user
+        report.rejection_reason = (request.POST.get("reason") or "").strip()
     elif action == "archive":
         report.status = ReportStatus.ARCHIVED
         report.archived_at = timezone.now()
     elif action == "restore":
         report.status = ReportStatus.PENDING
         report.archived_at = None
+        report.rejection_reason = ""
     messages.success(request, "وضعیت گزارش به‌روزرسانی شد.")
     report.save()
     services.sync_report_post(report)
@@ -346,6 +352,68 @@ def comment_create(request):
     return JsonResponse(
         {"ok": True, "html": html, "count": count, "is_moderator": services.can_moderate_comments(request.user)}
     )
+
+
+@require_POST
+def comment_edit(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {
+                "ok": False,
+                "error": "برای ویرایش نظر باید وارد حساب خود شوید.",
+                "login_url": reverse("accounts:auth"),
+            },
+            status=401,
+        )
+    comment = get_object_or_404(Comment, pk=pk)
+    if comment.user_id != request.user.id:
+        return JsonResponse({"ok": False, "error": "فقط صاحب نظر می‌تواند آن را ویرایش کند."}, status=403)
+    if not comment.is_active or comment.archived_at is not None:
+        return JsonResponse({"ok": False, "error": "این نظر قابل ویرایش نیست."}, status=400)
+
+    data = _parse_body(request)
+    body = (data.get("body") or "").strip()
+    if not body:
+        return JsonResponse({"ok": False, "error": "متن نظر را وارد کنید."}, status=400)
+    if len(body) > 1000:
+        return JsonResponse({"ok": False, "error": "متن نظر حداکثر ۱۰۰۰ کاراکتر است."}, status=400)
+
+    comment.body = body
+    comment.save(update_fields=["body"])
+    html = render_to_string(
+        "partials/_comment_item.html",
+        {"comment": comment, "moderator": services.can_moderate_comments(request.user)},
+        request=request,
+    )
+    return JsonResponse({"ok": True, "html": html})
+
+
+@require_POST
+def comment_delete(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {
+                "ok": False,
+                "error": "برای حذف نظر باید وارد حساب خود شوید.",
+                "login_url": reverse("accounts:auth"),
+            },
+            status=401,
+        )
+    comment = get_object_or_404(Comment, pk=pk)
+    if comment.user_id != request.user.id:
+        return JsonResponse({"ok": False, "error": "فقط صاحب نظر می‌تواند آن را حذف کند."}, status=403)
+
+    if comment.is_active or comment.archived_at is None:
+        comment.is_active = False
+        comment.archived_at = timezone.now()
+        comment.save(update_fields=["is_active", "archived_at"])
+    count = Comment.objects.filter(
+        content_type_id=comment.content_type_id,
+        object_id=comment.object_id,
+        is_active=True,
+        archived_at__isnull=True,
+    ).count()
+    return JsonResponse({"ok": True, "count": count})
 
 
 @require_POST

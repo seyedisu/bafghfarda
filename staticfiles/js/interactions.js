@@ -106,6 +106,98 @@ document.addEventListener("DOMContentLoaded", () => {
     const textarea = form.querySelector("textarea[name='body']");
     const submit = form.querySelector("button[type='submit']");
 
+    /* ==================== Comment owner edit / delete ==================== */
+
+    if (list) {
+      list.addEventListener("click", async (event) => {
+        const item = event.target.closest("[data-comment-item]");
+        if (!item) return;
+        const id = item.dataset.commentId;
+        const bodyEl = item.querySelector("[data-comment-body]");
+        const editForm = item.querySelector("[data-comment-edit-form]");
+
+        if (event.target.closest("[data-comment-edit-btn]")) {
+          if (editForm) {
+            editForm.hidden = false;
+            if (bodyEl) bodyEl.hidden = true;
+            const area = editForm.querySelector("textarea[name='body']");
+            if (area) area.focus();
+          }
+          return;
+        }
+
+        if (event.target.closest("[data-comment-edit-cancel]")) {
+          if (editForm) editForm.hidden = true;
+          if (bodyEl) bodyEl.hidden = false;
+          return;
+        }
+
+        if (event.target.closest("[data-comment-delete-btn]")) {
+          const btn = event.target.closest("[data-comment-delete-btn]");
+          if (!window.confirm("این نظر حذف شود؟")) return;
+          btn.disabled = true;
+          try {
+            const { response, data } = await postForm("/interactive/api/comment/" + id + "/delete/", {});
+            if (response.status === 401) {
+              goToLogin(data);
+              return;
+            }
+            if (!data.ok) {
+              toast(data.error || "حذف نظر انجام نشد.");
+              return;
+            }
+            item.remove();
+            if (countEl) countEl.textContent = data.count;
+            toast("نظر شما حذف شد.");
+          } catch (error) {
+            toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
+          } finally {
+            btn.disabled = false;
+          }
+        }
+      });
+
+      list.addEventListener("submit", async (event) => {
+        const editForm = event.target.closest("[data-comment-edit-form]");
+        if (!editForm) return;
+        event.preventDefault();
+        const item = editForm.closest("[data-comment-item]");
+        if (!item) return;
+        const id = item.dataset.commentId;
+        const area = editForm.querySelector("textarea[name='body']");
+        const errEl = editForm.querySelector("[data-comment-edit-error]");
+        const text = (area ? area.value : "").trim();
+        if (errEl) errEl.textContent = "";
+        if (!text) {
+          if (errEl) errEl.textContent = "متن نظر را وارد کنید.";
+          if (area) area.focus();
+          return;
+        }
+        const saveBtn = editForm.querySelector("button[type='submit']");
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          const { response, data } = await postForm("/interactive/api/comment/" + id + "/edit/", { body: text });
+          if (response.status === 401) {
+            goToLogin(data);
+            return;
+          }
+          if (!data.ok) {
+            if (errEl) errEl.textContent = data.error || "ویرایش نظر انجام نشد.";
+            return;
+          }
+          const tmp = document.createElement("div");
+          tmp.innerHTML = data.html;
+          const newItem = tmp.firstElementChild;
+          if (newItem) item.replaceWith(newItem);
+          toast("نظر شما ویرایش شد.");
+        } catch (error) {
+          toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (errorEl) errorEl.textContent = "";

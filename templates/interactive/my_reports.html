@@ -35,6 +35,7 @@
               <span class="meta"><span class="post-date">{{ report.created_at|jalali }}</span> · {{ report.views }} بازدید · 👍 {{ report.likes }} · 👎 {{ report.dislikes }} · 💬 {{ report.comments_count }}</span>
             </div>
             <h2><a href="{{ report.get_absolute_url }}">{{ report.title }}</a></h2>
+            {% if report.status == "rejected" and report.rejection_reason %}<p class="interactive-rejected">دلیل رد: {{ report.rejection_reason|linebreaksbr }}</p>{% endif %}
             <p>{{ report.body|truncatechars:180 }}</p>
             <a href="{{ report.get_absolute_url }}" class="auth-link">مشاهده گزارش</a>
           </div>

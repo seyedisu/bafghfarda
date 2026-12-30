@@ -1,9 +1,23 @@
-<article class="comment-item">
+<article class="comment-item" data-comment-item data-comment-id="{{ comment.pk }}">
   <header class="comment-head">
     <strong class="comment-author">{{ comment.author_name }}</strong>
     <time class="comment-time">{{ comment.created_at_jalali }}</time>
   </header>
-  <p class="comment-body">{{ comment.body|linebreaksbr }}</p>
+  <p class="comment-body" data-comment-body>{{ comment.body|linebreaksbr }}</p>
+  {% if user.is_authenticated and comment.user_id == user.id %}
+    <div class="comment-owner-actions">
+      <button type="button" class="comment-action-btn" data-comment-edit-btn>ویرایش</button>
+      <button type="button" class="comment-action-btn comment-action-danger" data-comment-delete-btn>حذف</button>
+    </div>
+    <form class="comment-edit-form" data-comment-edit-form hidden>
+      <textarea name="body" class="comment-input" maxlength="1000" rows="3">{{ comment.body }}</textarea>
+      <div class="comment-form-foot">
+        <span class="comment-error" data-comment-edit-error role="alert"></span>
+        <button type="submit" class="comment-submit">ذخیره</button>
+        <button type="button" class="comment-action-btn" data-comment-edit-cancel>انصراف</button>
+      </div>
+    </form>
+  {% endif %}
   {% if moderator %}
     <form method="post" action="{% url 'interactive:comment_archive' comment.pk %}" class="comment-mod-form">
       {% csrf_token %}

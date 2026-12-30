@@ -23,7 +23,7 @@
   {% if report.status == "pending" %}
     <p class="interactive-pending">این گزارش در انتظار تایید مدیر است و فعلاً برای دیگران نمایش داده نمی‌شود.</p>
   {% elif report.status == "rejected" %}
-    <p class="interactive-rejected">این گزارش توسط مدیر رد شده است.</p>
+    <p class="interactive-rejected">این گزارش توسط مدیر رد شده است.{% if report.rejection_reason %} دلیل رد: {{ report.rejection_reason|linebreaksbr }}{% endif %}</p>
   {% elif report.status == "archived" %}
     <p class="interactive-rejected">این گزارش آرشیو شده است.</p>
   {% endif %}
@@ -37,9 +37,10 @@
           <input type="hidden" name="action" value="approve">
           <button type="submit" class="interactive-cta">تایید گزارش</button>
         </form>
-        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" class="moderation-form">
           {% csrf_token %}
           <input type="hidden" name="action" value="reject">
+          <textarea name="reason" rows="2" placeholder="دلیل رد (اختیاری)">{{ report.rejection_reason }}</textarea>
           <button type="submit" class="moderation-btn moderation-btn-warn">رد گزارش</button>
         </form>
         {% if report.status != "archived" %}

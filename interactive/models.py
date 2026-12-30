@@ -114,6 +114,7 @@ class Report(models.Model):
         verbose_name="وضعیت پیگیری",
     )
     follow_up_note = models.TextField(blank=True, verbose_name="نتیجه پیگیری")
+    rejection_reason = models.TextField(blank=True, verbose_name="دلیل رد")
     follow_up_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

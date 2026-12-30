@@ -17,5 +17,7 @@ urlpatterns = [
     path("comment/<int:pk>/archive/", views.comment_archive, name="comment_archive"),
     path("comment/<int:pk>/restore/", views.comment_restore, name="comment_restore"),
     path("api/comment/", views.comment_create, name="comment_create"),
+    path("api/comment/<int:pk>/edit/", views.comment_edit, name="comment_edit"),
+    path("api/comment/<int:pk>/delete/", views.comment_delete, name="comment_delete"),
     path("api/reaction/", views.reaction_toggle, name="reaction_toggle"),
 ]

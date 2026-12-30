@@ -810,3 +810,23 @@
   color: var(--muted);
   font-size: .85rem;
 }
+
+/* ==================== Comment owner actions ==================== */
+.comment-owner-actions {
+  display: flex;
+  gap: .6rem;
+  margin-top: .45rem;
+}
+.comment-action-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: .2rem .1rem;
+}
+.comment-action-btn:hover { color: var(--orange); }
+.comment-action-danger:hover { color: #b91c1c; }
+.comment-edit-form { display: grid; gap: .5rem; margin-top: .5rem; }
+.comment-edit-form[hidden] { display: none; }
