@@ -246,7 +246,17 @@ class PostAdmin(admin.ModelAdmin):
 
     @admin.action(description="انتشار")
     def publish_posts(self, request, queryset):
-        updated = queryset.publish()
+        now = timezone.now()
+        updated = 0
+        for post in queryset:
+            old_status = post.status
+            if old_status != PostStatus.PUBLISHED:
+                post.push_sent_at = None
+                if not post.publish_date or post.publish_date <= now:
+                    post.publish_date = now
+            post.status = PostStatus.PUBLISHED
+            post.save()
+            updated += 1
         self.message_user(request, f"{updated} پست منتشر شد.", messages.SUCCESS)
 
     @admin.action(description="پیش نویس")

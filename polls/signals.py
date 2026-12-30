@@ -13,9 +13,9 @@ logger = logging.getLogger(__name__)
 
 def _dispatch():
     try:
-        notify_new_polls_task.delay()
+        notify_new_polls_task()
     except Exception:
-        logger.exception("Could not queue new-poll notification")
+        logger.exception("Could not send new-poll notification")
 
 
 @receiver(post_save, sender=Poll)

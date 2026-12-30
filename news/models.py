@@ -73,28 +73,32 @@ class PostQuerySet(models.QuerySet):
         cutoff = timezone.now() - timezone.timedelta(days=days)
         return self.archived().filter(archived_at__lte=cutoff)
 
-    def publish(self, publish_time=timezone.now()):
+    def publish(self, publish_time=None):
+        if publish_time is None:
+            publish_time = timezone.now()
         return self.update(
             status=PostStatus.PUBLISHED,
-            publish_date = publish_time,
-            archived_at = None,
-            updated_date = timezone.now()
+            publish_date=publish_time,
+            archived_at=None,
+            updated_date=timezone.now(),
         )
 
     def draft(self):
         return self.update(
             status=PostStatus.DRAFT,
-            publish_date = None,
-            archived_at = None,
-            updated_date = timezone.now()
+            publish_date=None,
+            archived_at=None,
+            updated_date=timezone.now(),
+            push_sent_at=None,
         )
 
     def archive(self):
         return self.update(
             status=PostStatus.ARCHIVED,
-            publish_date = None,
-            archived_at = timezone.now(),
-            updated_date = timezone.now()
+            publish_date=None,
+            archived_at=timezone.now(),
+            updated_date=timezone.now(),
+            push_sent_at=None,
         )
         
 

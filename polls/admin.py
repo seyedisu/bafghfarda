@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.db import models
+from django.utils import timezone
 from django.utils.html import format_html
 
 from jalali_date_new.fields import JalaliDateTimeField
@@ -135,22 +136,28 @@ class PollAdmin(admin.ModelAdmin):
 
     @admin.action(description="انتشار نظرسنجی‌های انتخاب‌شده")
     def approve_polls(self, request, queryset):
+        now = timezone.now()
         updated = 0
         for poll in queryset:
-            if poll.status != PollStatus.APPROVED:
-                poll.status = PollStatus.APPROVED
-                poll.save()
-                updated += 1
+            old_status = poll.status
+            if old_status != PollStatus.APPROVED:
+                poll.push_sent_at = None
+            should_stamp = old_status != PollStatus.APPROVED or poll.push_sent_at is None
+            if not poll.start_at or (should_stamp and poll.start_at <= now):
+                poll.start_at = now
+            poll.status = PollStatus.APPROVED
+            poll.save()
+            updated += 1
         self.message_user(request, f"{updated} نظرسنجی منتشر شد.", messages.SUCCESS)
 
     @admin.action(description="برگشت به پیش‌نویس")
     def draft_polls(self, request, queryset):
-        updated = queryset.update(status=PollStatus.DRAFT)
+        updated = queryset.draft()
         self.message_user(request, f"{updated} نظرسنجی پیش‌نویس شد.", messages.SUCCESS)
 
     @admin.action(description="آرشیو نظرسنجی‌ها")
     def archive_polls(self, request, queryset):
-        updated = queryset.update(status=PollStatus.ARCHIVED)
+        updated = queryset.archive()
         self.message_user(request, f"{updated} نظرسنجی آرشیو شد.", messages.WARNING)
 
 

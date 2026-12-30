@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 
 def _dispatch():
     try:
-        notify_new_posts_task.delay()
+        notify_new_posts_task()
     except Exception:
-        logger.exception("Could not queue new-post notification")
+        logger.exception("Could not send new-post notification")
 
 
 @receiver(post_save, sender=Post)

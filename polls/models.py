@@ -25,8 +25,11 @@ class PollQuerySet(models.QuerySet):
             start_at__lte=now,
         ).filter(models.Q(end_at__isnull=True) | models.Q(end_at__gt=now))
 
+    def draft(self):
+        return self.update(status=PollStatus.DRAFT, push_sent_at=None)
+
     def archive(self):
-        return self.update(status=PollStatus.ARCHIVED)
+        return self.update(status=PollStatus.ARCHIVED, push_sent_at=None)
 
 
 class Poll(models.Model):
@@ -95,6 +98,10 @@ class Poll(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.question, allow_unicode=True)[:300]
+        if not self.start_at:
+            self.start_at = timezone.now()
+        if self.status != PollStatus.APPROVED:
+            self.push_sent_at = None
         super().save(*args, **kwargs)
 
     @property
