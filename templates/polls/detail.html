@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static icons %}
 {% block title %}{{ poll.question }}{% endblock %}
 {% block route_title %}<a href="{{ poll.get_absolute_url }}" class="nav-link">{{ poll.question|truncatewords:10 }}</a> ⤍ <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>{% endblock %}
 {% block meta_description %}{% firstof poll.meta_description poll.summary poll.description poll.question %}{% endblock meta_description %}
@@ -62,7 +62,7 @@
     <button id="share-button" type="button"
             data-title="{{ poll.question }}" data-text="{% firstof poll.summary poll.description '' %}"
             class="rounded-xl bg-[var(--orange)] text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-500/30 active:scale-95">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 3.9M15.4 6.6 8.6 10.5"/></svg>اشتراک‌گذاری
+      {% icon "share" "w-4 h-4" %}اشتراک‌گذاری
     </button>
     <a href="{% url 'polls:list' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">همه نظرسنجی‌ها</a>
     <a href="{% url 'home:home' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">صفحه اصلی</a>

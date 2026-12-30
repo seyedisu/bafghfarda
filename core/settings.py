@@ -87,6 +87,9 @@ TEMPLATES = [
             'builtins': [
                 'core.templatetags.jalali_tags',
             ],
+            'libraries': {
+                'icons': 'core.templatetags.icons',
+            },
         },
     },
 ]

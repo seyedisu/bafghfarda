@@ -1,4 +1,4 @@
-{% load static %}
+{% load static icons %}
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -44,7 +44,7 @@
   <link rel="icon" href="{% static 'logo/faveicon.png' %}">
 
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
-  <link rel="stylesheet" href="{% static 'css/tailwind.build.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/tailwind.build.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v=6">
   {% block extra_css %}{% endblock %}
 </head>
@@ -59,9 +59,7 @@
           <div class="topline-search" id="header-search">
             <form action="{% url 'search' %}" method="get" role="search" class="search-expand-form">
               <button type="submit" id="search-toggle" class="search-icon-btn" aria-expanded="false" aria-controls="site-search" aria-label="باز کردن جست‌وجو">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-                </svg>
+                {% icon "search" "w-4 h-4" %}
               </button>
               <label for="site-search" class="sr-only">search</label>
               <input id="site-search" name="q" type="search" placeholder="جست‌وجو" autocomplete="off">
@@ -90,14 +88,14 @@
           {% endblock %}
           {% block header_account %}{% endblock %}
           <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:auth' %}{% endif %}" id="header-profile-link" class="header-profile-btn{% if user.is_authenticated %} is-logged-in{% endif %}" aria-label="{% if user.is_authenticated %}حساب کاربری{% else %}ورود و ثبت‌نام{% endif %}" title="{% if user.is_authenticated %}حساب کاربری{% else %}ورود و ثبت‌نام{% endif %}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {% icon "user" "w-5 h-5" %}
             {% if user.is_authenticated %}<span class="header-profile-dot" aria-hidden="true"></span>{% endif %}
           </a>
           <button id="theme-toggle" type="button" class="w-10 h-10 rounded-xl border border-[var(--border)] grid place-items-center hover:border-[var(--orange)]" aria-label="فعال‌کردن حالت تاریک" aria-pressed="false" title="فعال‌کردن حالت تاریک">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+            {% icon "moon" "w-5 h-5" %}
           </button>
           <button id="menu-toggle" type="button" class="lg:hidden w-10 h-10 rounded-xl border border-[var(--border)] grid place-items-center hover:border-[var(--orange)]" aria-expanded="false" aria-controls="mobile-menu" aria-label="باز کردن منو">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            {% icon "menu" "w-5 h-5" %}
           </button>
         </div>
       </div>
@@ -109,7 +107,7 @@
             <div class="search-box rounded-xl px-3 py-2 flex items-center gap-2">
               <input id="mobile-search" name="q" class="outline-none w-full text-sm rounded-2xl bg-[var(--card)] border border-[var(--border)]" style="padding: 4.5px 5px 4px 5px; " type="search" placeholder="جست‌وجو">
               <button type="submit" class="p-1 flex items-center justify-center">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                {% icon "search" "w-4 h-4" %}
               </button>
               </div>
           </form>
@@ -172,15 +170,15 @@
 
   <nav class="mobile-bottom-nav" aria-label="ناوبری موبایل">
     <a href="{% url 'interactive:list' %}" data-tab="interactive" class="mobile-bottom-link{% if '/interactive' in request.path %} is-active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>
+      {% icon "interactive" "w-5 h-5" %}
       <span>بافق‌فردا تعاملی</span>
     </a>
     <a href="{% url 'home:home' %}" data-tab="home" class="mobile-bottom-link{% if request.path == '/' %} is-active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+      {% icon "home" "w-5 h-5" %}
       <span>صفحه اصلی</span>
     </a>
     <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:auth' %}{% endif %}" data-tab="profile" class="mobile-bottom-link{% if '/account' in request.path %} is-active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      {% icon "user" "w-5 h-5" %}
       <span>پروفایل</span>
     </a>
   </nav>
@@ -216,7 +214,9 @@
     </div>
   </div>
 
-  <script src="{% static 'js/base.js' %}?v=3"></script>
+  <template id="icon-moon-tpl">{% icon "moon" "w-5 h-5" %}</template>
+  <template id="icon-sun-tpl">{% icon "sun" "w-5 h-5" %}</template>
+  <script src="{% static 'js/base.js' %}?v=4"></script>
   <script src="{% static 'js/pwa.js' %}"></script>
   <script src="{% static 'js/page-slide.js' %}?v=2"></script>
   {% block extra_js %}{% endblock %}

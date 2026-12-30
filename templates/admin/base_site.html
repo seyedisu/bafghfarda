@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static icons %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
@@ -27,7 +27,7 @@
 {% block nav-global %}{% endblock %}
 
 {% block footer %}
-<button type="button" class="admin-nav-toggle" id="admin-nav-toggle" aria-controls="nav-sidebar" aria-expanded="false" aria-label="باز کردن منو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<button type="button" class="admin-nav-toggle" id="admin-nav-toggle" aria-controls="nav-sidebar" aria-expanded="false" aria-label="باز کردن منو">{% icon "menu" %}</button>
 <div class="admin-nav-backdrop" id="admin-nav-backdrop" hidden></div>
 <div class="admin-footer">
   <span>بافق‌فردا — طراحی و اجرا: <a href="https://seyedisu.ir" target="_blank" rel="noopener">seyedisu.ir</a></span>
