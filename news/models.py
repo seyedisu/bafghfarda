@@ -93,13 +93,19 @@ class PostQuerySet(models.QuerySet):
         )
 
     def archive(self):
-        return self.update(
+        pks = list(self.values_list("pk", flat=True))
+        updated = self.update(
             status=PostStatus.ARCHIVED,
             publish_date=None,
             archived_at=timezone.now(),
             updated_date=timezone.now(),
             push_sent_at=None,
         )
+        if pks:
+            from interactive.services import archive_interactions
+
+            archive_interactions(Post, pks)
+        return updated
         
 
 
@@ -183,8 +189,11 @@ class Post(models.Model):
         if self.status != PostStatus.PUBLISHED:
             self.push_sent_at = None
 
-        
         super().save(*args, **kwargs)
+        if self.status == PostStatus.ARCHIVED:
+            from interactive.services import archive_interactions
+
+            archive_interactions(Post, [self.pk])
 
     def get_absolute_url(self):
         return reverse("news:detail", kwargs={"pk": self.pk, "slug": self.slug})

@@ -58,7 +58,7 @@ def reaction_data(kind, object_id, user=None):
     if ct is None:
         return {"likes": 0, "dislikes": 0, "user_reaction": 0}
     rows = (
-        Reaction.objects.filter(content_type=ct, object_id=object_id)
+        Reaction.objects.filter(content_type=ct, object_id=object_id, is_active=True)
         .values("value")
         .annotate(total=Count("id"))
     )
@@ -72,7 +72,7 @@ def reaction_data(kind, object_id, user=None):
     user_reaction = 0
     if user is not None and user.is_authenticated:
         reaction = Reaction.objects.filter(
-            content_type=ct, object_id=object_id, user=user
+            content_type=ct, object_id=object_id, user=user, is_active=True
         ).first()
         if reaction:
             user_reaction = reaction.value
@@ -127,12 +127,44 @@ def toggle_reaction(user, kind, object_id, value):
         Reaction.objects.create(
             user=user, content_type=ct, object_id=object_id, value=value
         )
-    elif existing.value == value:
+    elif existing.value == value and existing.is_active:
         existing.delete()
     else:
         existing.value = value
-        existing.save(update_fields=["value"])
+        existing.is_active = True
+        existing.archived_at = None
+        existing.save(update_fields=["value", "is_active", "archived_at"])
     return reaction_data(kind, object_id, user)
+
+
+def archive_interactions(model, object_ids):
+    """Archive comments and reactions that belong to the given model objects."""
+    ids = [pk for pk in object_ids if pk is not None]
+    if not ids:
+        return
+    ct = ContentType.objects.get_for_model(model)
+    now = timezone.now()
+    Comment.objects.filter(
+        content_type=ct,
+        object_id__in=ids,
+        is_active=True,
+        archived_at__isnull=True,
+    ).update(is_active=False, archived_at=now)
+    Reaction.objects.filter(
+        content_type=ct,
+        object_id__in=ids,
+        is_active=True,
+    ).update(is_active=False, archived_at=now)
+
+
+def delete_interactions(model, object_ids):
+    """Permanently delete comments and reactions of the given model objects."""
+    ids = [pk for pk in object_ids if pk is not None]
+    if not ids:
+        return
+    ct = ContentType.objects.get_for_model(model)
+    Comment.objects.filter(content_type=ct, object_id__in=ids).delete()
+    Reaction.objects.filter(content_type=ct, object_id__in=ids).delete()
 
 
 def comment_counts_for(kind, objects):
@@ -159,7 +191,7 @@ def reaction_counts_for(kind, objects):
     if not ids or ct is None:
         return {}
     rows = (
-        Reaction.objects.filter(content_type=ct, object_id__in=ids)
+        Reaction.objects.filter(content_type=ct, object_id__in=ids, is_active=True)
         .values("object_id", "value")
         .annotate(total=Count("id"))
     )

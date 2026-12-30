@@ -46,15 +46,15 @@ class UserBan(models.Model):
     reason = models.TextField(blank=True, verbose_name="دلیل مسدودی")
     archive_comments = models.BooleanField(
         default=False,
-        verbose_name="آرشیو کامنت‌ها",
-        help_text="اگر فعال باشد، کامنت‌های کاربر هنگام مسدودی آرشیو می‌شوند.",
+        verbose_name="آرشیو نظرها",
+        help_text="اگر فعال باشد، نظرهای کاربر هنگام مسدودی آرشیو می‌شوند.",
     )
     archive_reports = models.BooleanField(
         default=False,
         verbose_name="آرشیو گزارش‌ها",
         help_text="اگر فعال باشد، گزارش‌های کاربر هنگام مسدودی آرشیو می‌شوند.",
     )
-    comments_archived = models.BooleanField(default=False, verbose_name="کامنت‌ها آرشیو شدند")
+    comments_archived = models.BooleanField(default=False, verbose_name="نظرها آرشیو شدند")
     reports_archived = models.BooleanField(default=False, verbose_name="گزارش‌ها آرشیو شدند")
     banned_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان مسدودی")
 
@@ -77,9 +77,18 @@ class UserBan(models.Model):
                 ).update(is_active=False, archived_at=timezone.now())
                 self.comments_archived = True
             if self.archive_reports:
-                Report.objects.filter(author=self.user).exclude(
-                    status=ReportStatus.ARCHIVED
-                ).update(status=ReportStatus.ARCHIVED, archived_at=timezone.now())
+                report_pks = list(
+                    Report.objects.filter(author=self.user)
+                    .exclude(status=ReportStatus.ARCHIVED)
+                    .values_list("pk", flat=True)
+                )
+                Report.objects.filter(pk__in=report_pks).update(
+                    status=ReportStatus.ARCHIVED, archived_at=timezone.now()
+                )
+                if report_pks:
+                    from interactive.services import archive_interactions
+
+                    archive_interactions(Report, report_pks)
                 self.reports_archived = True
         else:
             if self.comments_archived:

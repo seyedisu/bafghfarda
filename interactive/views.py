@@ -345,7 +345,7 @@ def comment_create(request):
     )
     html = render_to_string(
         "partials/_comment_item.html",
-        {"comment": comment},
+        {"comment": comment, "moderator": services.can_moderate_comments(request.user)},
         request=request,
     )
     count = services.comments_for(kind, object_id).count()
@@ -429,7 +429,7 @@ def reaction_toggle(request):
         return JsonResponse(
             {
                 "ok": False,
-                "error": "برای ثبت ریکشن باید وارد حساب خود شوید.",
+                "error": "برای ثبت بازخورد باید وارد حساب خود شوید.",
                 "login_url": reverse("accounts:auth"),
             },
             status=401,
@@ -445,7 +445,7 @@ def reaction_toggle(request):
         value = 0
 
     if value not in (Reaction.Value.LIKE, Reaction.Value.DISLIKE):
-        return JsonResponse({"ok": False, "error": "ریکشن نامعتبر است."}, status=400)
+        return JsonResponse({"ok": False, "error": "بازخورد نامعتبر است."}, status=400)
     if services.resolve_target(kind, object_id) is None:
         return JsonResponse({"ok": False, "error": "مطلب مورد نظر پیدا نشد."}, status=404)
 

@@ -1,7 +1,7 @@
 import logging
 
 from django.db import transaction
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
@@ -16,6 +16,13 @@ def _dispatch():
         notify_new_polls_task()
     except Exception:
         logger.exception("Could not send new-poll notification")
+
+
+@receiver(post_delete, sender=Poll)
+def delete_poll_interactions(sender, instance, **kwargs):
+    from interactive.services import delete_interactions
+
+    delete_interactions(Poll, [instance.pk])
 
 
 @receiver(post_save, sender=Poll)

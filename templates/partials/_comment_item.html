@@ -31,7 +31,7 @@
     <form method="post" action="{% url 'interactive:comment_archive' comment.pk %}" class="comment-mod-form">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="moderation-btn moderation-btn-small">آرشیو کامنت</button>
+      <button type="submit" class="moderation-btn moderation-btn-small">آرشیو نظر</button>
     </form>
   {% endif %}
 </article>

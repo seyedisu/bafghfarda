@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.target.closest("[data-comment-delete-btn]")) {
       const btn = event.target.closest("[data-comment-delete-btn]");
       const confirmed = await showConfirmDialog(
-        "آیا مطمئن هستید که این نظر حذف شود؟ بعد از حذف در بخش «کامنت‌های من» نمایش داده نمی‌شود.",
+        "آیا مطمئن هستید که این نظر حذف شود؟ بعد از حذف در بخش «نظرهای من» نمایش داده نمی‌شود.",
         "حذف نظر"
       );
       if (!confirmed) return;
@@ -235,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
           if (!data.ok) {
-            toast(data.error || "ثبت ریکشن انجام نشد.");
+            toast(data.error || "ثبت بازخورد انجام نشد.");
             return;
           }
           applyReaction(data);

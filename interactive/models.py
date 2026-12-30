@@ -57,10 +57,16 @@ class ReportQuerySet(models.QuerySet):
         return self.archived().filter(archived_at__lte=cutoff)
 
     def archive(self):
-        return self.update(
+        pks = list(self.values_list("pk", flat=True))
+        updated = self.update(
             status=ReportStatus.ARCHIVED,
             archived_at=timezone.now(),
         )
+        if pks:
+            from .services import archive_interactions
+
+            archive_interactions(Report, pks)
+        return updated
 
     def restore(self):
         return self.update(
@@ -165,6 +171,10 @@ class Report(models.Model):
         if not self.follow_up_requested:
             self.follow_up_status = FollowUpStatus.NONE
         super().save(*args, **kwargs)
+        if self.status == ReportStatus.ARCHIVED:
+            from .services import archive_interactions
+
+            archive_interactions(Report, [self.pk])
 
     def get_short_url(self):
         return f"/interactive/report/{self.pk}/"
@@ -290,7 +300,9 @@ class Reaction(models.Model):
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     target = GenericForeignKey("content_type", "object_id")
-    value = models.SmallIntegerField(choices=Value.choices, verbose_name="واکنش")
+    value = models.SmallIntegerField(choices=Value.choices, verbose_name="بازخورد")
+    is_active = models.BooleanField(default=True, verbose_name="فعال")
+    archived_at = models.DateTimeField(null=True, blank=True, db_index=True, verbose_name="تاریخ آرشیو")
     created_at = models.DateTimeField(default=timezone.now, verbose_name="زمان ثبت")
 
     class Meta:
@@ -301,8 +313,8 @@ class Reaction(models.Model):
             )
         ]
         indexes = [models.Index(fields=["content_type", "object_id"])]
-        verbose_name = "ریکشن"
-        verbose_name_plural = "ریکشن‌ها"
+        verbose_name = "بازخورد"
+        verbose_name_plural = "بازخوردها"
 
     def __str__(self):
         return f"{self.user} - {self.value}"

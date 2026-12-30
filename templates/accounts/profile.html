@@ -64,7 +64,7 @@
       <div class="account-card-actions">
         <a href="{% url 'interactive:report_create' %}" class="interactive-cta account-action-btn">ارسال گزارش جدید</a>
         <a href="{% url 'interactive:my_reports' %}" class="account-outline-btn">گزارش‌های من</a>
-        <a href="{% url 'interactive:my_comments' %}" class="account-outline-btn">کامنت‌های من</a>
+        <a href="{% url 'interactive:my_comments' %}" class="account-outline-btn">نظرهای من</a>
         <a href="{% url 'interactive:list' %}" class="account-outline-btn">بافق‌فردا تعاملی</a>
         {% if can_access_moderation %}
           <a href="{% url 'interactive:moderation' %}" class="account-outline-btn">مدیریت داخل سایت</a>
@@ -78,7 +78,7 @@
       <div class="grid gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <strong class="block">مدیر کامنت‌ها</strong>
+            <strong class="block">مدیر نظرها</strong>
             <span class="text-xs text-[var(--muted)]">{% if is_comment_moderator %}این دسترسی را دارید.{% else %}این دسترسی را ندارید.{% endif %}</span>
           </div>
         </div>
@@ -122,7 +122,7 @@
 
     <section class="account-card account-card-danger">
       <h2 class="account-card-title">خروج از حساب</h2>
-      <p class="account-danger-text">با خروج از حساب، تا ورود دوباره با شماره تلفن و رمز عبور نمی‌توانید گزارش، نظر یا ریکشن ثبت کنید.</p>
+      <p class="account-danger-text">با خروج از حساب، تا ورود دوباره با شماره تلفن و رمز عبور نمی‌توانید گزارش، نظر یا بازخورد ثبت کنید.</p>
       <form method="post" action="{% url 'accounts:profile' %}">
         {% csrf_token %}
         <input type="hidden" name="action" value="logout">

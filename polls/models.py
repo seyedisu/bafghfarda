@@ -30,7 +30,13 @@ class PollQuerySet(models.QuerySet):
         return self.update(status=PollStatus.DRAFT, push_sent_at=None)
 
     def archive(self):
-        return self.update(status=PollStatus.ARCHIVED, push_sent_at=None)
+        pks = list(self.values_list("pk", flat=True))
+        updated = self.update(status=PollStatus.ARCHIVED, push_sent_at=None)
+        if pks:
+            from interactive.services import archive_interactions
+
+            archive_interactions(Poll, pks)
+        return updated
 
 
 class Poll(models.Model):
@@ -111,6 +117,10 @@ class Poll(models.Model):
         if self.status != PollStatus.APPROVED:
             self.push_sent_at = None
         super().save(*args, **kwargs)
+        if self.status == PollStatus.ARCHIVED:
+            from interactive.services import archive_interactions
+
+            archive_interactions(Poll, [self.pk])
 
     @property
     def is_active(self):

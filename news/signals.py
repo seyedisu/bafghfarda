@@ -107,3 +107,10 @@ def cleanup_deleted_post_ckeditor_images(sender, instance, **kwargs):
     names = extract_ckeditor_image_names(instance.content)
     if names:
         schedule_ckeditor_image_cleanup(names)
+
+
+@receiver(post_delete, sender=Post)
+def delete_post_interactions(sender, instance, **kwargs):
+    from interactive.services import delete_interactions
+
+    delete_interactions(Post, [instance.pk])
