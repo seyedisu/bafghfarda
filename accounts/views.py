@@ -276,9 +276,6 @@ def profile_view(request):
     error = ""
     if request.method == "POST":
         action = request.POST.get("action", "")
-        if action == "toggle_group":
-            messages.error(request, "تغییر دسترسی‌های مدیریتی فقط توسط مدیر ارشد انجام می‌شود.")
-            return redirect(reverse("accounts:profile"))
         if action == "logout":
             logout(request)
             return redirect(reverse("accounts:logged_out"))
@@ -314,6 +311,18 @@ def profile_view(request):
 
     is_comment_mod = is_comment_moderator(user)
     is_report_mod = is_report_moderator(user)
+    if user.is_superuser:
+        role_label = "مدیر ارشد"
+    elif is_comment_mod and is_report_mod:
+        role_label = "مدیر نظرات و گزارشات"
+    elif is_comment_mod:
+        role_label = "مدیر نظرات"
+    elif is_report_mod:
+        role_label = "مدیر گزارشات"
+    elif user.is_staff:
+        role_label = "کاربر پنل مدیریت"
+    else:
+        role_label = "کاربر بافق‌فردا"
     context = {
         "error": error,
         "reports_count": Report.objects.filter(author=user).count(),
@@ -321,8 +330,7 @@ def profile_view(request):
         "approved_reports_count": Report.objects.filter(author=user, status="approved").count(),
         "pending_reports_count": Report.objects.filter(author=user, status="pending").count(),
         "joined_at": _jalali_datetime(user.date_joined),
-        "is_comment_moderator": is_comment_mod,
-        "is_report_moderator": is_report_mod,
+        "role_label": role_label,
         "can_access_moderation": is_comment_mod or is_report_mod,
     }
     return render(request, "accounts/profile.html", context)

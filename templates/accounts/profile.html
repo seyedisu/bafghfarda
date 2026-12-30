@@ -36,7 +36,7 @@
         </div>
         <div>
           <dt>نقش</dt>
-          <dd>{% if user.is_superuser %}مدیر ارشد{% elif user.is_staff %}کاربر پنل مدیریت{% else %}کاربر بافق‌فردا{% endif %}</dd>
+          <dd>{{ role_label }}</dd>
         </div>
       </dl>
     </section>
@@ -69,25 +69,6 @@
         {% if can_access_moderation %}
           <a href="{% url 'interactive:moderation' %}" class="account-outline-btn">مدیریت داخل سایت</a>
         {% endif %}
-      </div>
-    </section>
-
-    <section class="account-card">
-      <h2 class="account-card-title">دسترسی مدیریتی</h2>
-      <p class="account-danger-text">دسترسی‌های مدیریتی فقط توسط مدیر ارشد تعیین می‌شود. برای دریافت دسترسی با مدیر ارشد تماس بگیرید.</p>
-      <div class="grid gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <strong class="block">مدیر نظرها</strong>
-            <span class="text-xs text-[var(--muted)]">{% if is_comment_moderator %}این دسترسی را دارید.{% else %}این دسترسی را ندارید.{% endif %}</span>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <strong class="block">مدیر گزارش‌ها</strong>
-            <span class="text-xs text-[var(--muted)]">{% if is_report_moderator %}این دسترسی را دارید.{% else %}این دسترسی را ندارید.{% endif %}</span>
-          </div>
-        </div>
       </div>
     </section>
 
