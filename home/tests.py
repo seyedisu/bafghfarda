@@ -86,6 +86,32 @@ class AdTests(TestCase):
         self.assertNotContains(response, expired.title)
         self.assertNotContains(response, scheduled.title)
 
+    def test_random_active_ad_for_location(self):
+        now = timezone.now()
+        ad1 = self._create_ad("تبلیغ فعال ۱", AdLocations.TOP)
+        ad2 = self._create_ad("تبلیغ فعال ۲", AdLocations.TOP)
+        expired = self._create_ad(
+            "تبلیغ منقضی", AdLocations.TOP, expires_date=now - timezone.timedelta(hours=1)
+        )
+        scheduled = self._create_ad(
+            "تبلیغ زمان‌بندی‌شده",
+            AdLocations.TOP,
+            publish_date=now + timezone.timedelta(days=1),
+        )
+        for ad in (ad1, ad2):
+            with patch("home.models.random.choice", side_effect=lambda seq, pk=ad.pk: pk):
+                self.assertEqual(Ad.active_for(AdLocations.TOP), ad)
+        seen = set()
+        for _ in range(40):
+            chosen = Ad.active_for(AdLocations.TOP)
+            self.assertIsNotNone(chosen)
+            self.assertIn(chosen.pk, {ad1.pk, ad2.pk})
+            seen.add(chosen.pk)
+        self.assertEqual(seen, {ad1.pk, ad2.pk})
+        Ad.objects.filter(pk__in=[ad1.pk, ad2.pk]).delete()
+        self.assertIsNone(Ad.active_for(AdLocations.TOP))
+        self.assertTrue(Ad.objects.filter(pk__in=[expired.pk, scheduled.pk]).exists())
+
     def test_purge_command_only_deletes_expired_ads(self):
         now = timezone.now()
         expired = self._create_ad(

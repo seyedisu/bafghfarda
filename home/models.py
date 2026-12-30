@@ -1,3 +1,5 @@
+import random
+
 from django.db import models
 from news.models import Post
 from django.utils import timezone
@@ -68,15 +70,15 @@ class Ad(models.Model):
     @classmethod
     def active_for(cls, location):
         now = timezone.now()
-        return (
-            cls.objects.filter(
-                location=location,
-                publish_date__lte=now,
-                expires_date__gt=now,
-            )
-            .order_by("id")
-            .first()
+        active = cls.objects.filter(
+            location=location,
+            publish_date__lte=now,
+            expires_date__gt=now,
         )
+        pks = list(active.values_list("pk", flat=True))
+        if not pks:
+            return None
+        return active.get(pk=random.choice(pks))
 
     @property
     def status_label(self):
