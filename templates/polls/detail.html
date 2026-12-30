@@ -2,9 +2,10 @@
 {% load static %}
 {% block title %}{{ poll.question }}{% endblock %}
 {% block route_title %}<a href="{{ poll.get_absolute_url }}" class="nav-link">{{ poll.question|truncatewords:10 }}</a> ⤍ <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>{% endblock %}
-{% if poll.meta_description %}
-  {% block link %}<meta name="description" content="{{ poll.meta_description }}">{% endblock link %}
-{% endif %}
+{% block meta_description %}{% firstof poll.meta_description poll.summary poll.description poll.question %}{% endblock meta_description %}
+{% block og_title %}{{ poll.question }}{% endblock og_title %}
+{% block og_description %}{% firstof poll.meta_description poll.summary poll.description poll.question %}{% endblock og_description %}
+{% block og_image %}{% if poll.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ poll.image.url }}">{% endif %}{% endblock og_image %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
   <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=5">
@@ -26,13 +27,12 @@
   {% endif %}
 
   <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
-    <span id="post-date" data-date="{{ poll.start_at|date:'Y/m/d H:i' }}"></span>
+    <span id="post-date" class="post-date">{{ poll.start_at|jalali_datetime }}</span>
     <span>بازدید: {{ poll.views }}</span>
-    <span>نظرسنجی</span>
     {% if poll.is_ended %}
       <span>پایان یافته</span>
     {% elif poll.end_at %}
-      <span>پایان: {{ poll.end_at|date:'Y/m/d' }}</span>
+      <span>پایان: {{ poll.end_at|jalali }}</span>
     {% endif %}
   </div>
 
@@ -47,7 +47,7 @@
     {% if messages %}
       {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
     {% endif %}
-    {% include "partials/_poll_card.html" with poll=poll hide_question=True %}
+    {% include "partials/_poll_card.html" with poll=poll hide_question=True hide_badge=True %}
   </div>
 
   {% if poll.content %}

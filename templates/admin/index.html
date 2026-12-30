@@ -79,7 +79,7 @@
             {% endif %}
             <span class="mini quiet">
               {% if entry.is_addition %}افزودن{% elif entry.is_change %}ویرایش{% elif entry.is_deletion %}حذف{% endif %}
-              · {{ entry.action_time|date:"Y/m/d H:i" }}
+              · {{ entry.action_time|jalali_datetime }}
             </span>
           </li>
         {% endfor %}

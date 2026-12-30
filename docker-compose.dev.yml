@@ -40,7 +40,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-bafghefarda}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
-      SMS_BACKEND: "accounts.sms.ConsoleSMSBackend"
+      SMS_BACKEND: "accounts.sms.AmootSMSBackend"
+      AMOOT_API_TOKEN: ${AMOOT_API_TOKEN:-developmod}
+      AMOOT_SENDER: ${AMOOT_SENDER:-Public}
     depends_on:
       - db
       - redis

@@ -57,9 +57,56 @@ class CombinedPostList:
             items += [p for p in old_slice]
         return items
 
-def home_page(request):
-    combined = CombinedPostList()
+class HomeFeed:
+    """Paginated home feed: active polls first, then new and old posts."""
 
+    def __init__(self, polls, combined):
+        self.polls = list(polls)
+        self.combined = combined
+
+    def __len__(self):
+        return len(self.polls) + len(self.combined)
+
+    def __getitem__(self, index):
+        poll_count = len(self.polls)
+        if isinstance(index, slice):
+            start, stop, step = index.indices(len(self))
+            items = []
+            if start < poll_count:
+                items += self.polls[start:min(stop, poll_count)]
+            if stop > poll_count:
+                combined_start = max(start, poll_count) - poll_count
+                combined_stop = stop - poll_count
+                items += self.combined[combined_start:combined_stop]
+            if step != 1:
+                return items[::step]
+            return items
+        if index < 0:
+            index += len(self)
+        if index < poll_count:
+            return self.polls[index]
+        return self.combined[index - poll_count]
+
+
+def home_page(request):
+    from polls.models import Poll
+    from polls.services import attach_poll_results
+
+    active_polls = list(attach_poll_results(
+        Poll.objects.visible().filter(options__isnull=False).distinct().order_by("-start_at"), request.user
+    ))
+    if active_polls:
+        from interactive.services import comment_counts_for, reaction_counts_for
+
+        poll_comments = comment_counts_for("poll", active_polls)
+        poll_reactions = reaction_counts_for("poll", active_polls)
+        for poll in active_polls:
+            poll.comments_count = poll_comments.get(poll.pk, 0)
+            counts = poll_reactions.get(poll.pk, {"likes": 0, "dislikes": 0})
+            poll.likes = counts["likes"]
+            poll.dislikes = counts["dislikes"]
+
+    combined = HomeFeed(active_polls, CombinedPostList())
     paginator = Paginator(combined, PAGE_SIZE)
     page_number = request.GET.get("page", 1)
     page_obj = paginator.get_page(page_number)
@@ -73,28 +120,9 @@ def home_page(request):
     top_ad = Ad.active_for(AdLocations.TOP)
     down_ad = Ad.active_for(AdLocations.DOWN)
 
-    from polls.models import Poll
-    from polls.services import attach_poll_results
-
-    active_polls = attach_poll_results(
-        Poll.objects.visible().order_by("-start_at"), request.user
-    )
-    if active_polls:
-        from interactive.services import comment_counts_for, reaction_counts_for
-
-        poll_comments = comment_counts_for("poll", active_polls)
-        poll_reactions = reaction_counts_for("poll", active_polls)
-        for poll in active_polls:
-            poll.comments_count = poll_comments.get(poll.pk, 0)
-            counts = poll_reactions.get(poll.pk, {"likes": 0, "dislikes": 0})
-            poll.likes = counts["likes"]
-            poll.dislikes = counts["dislikes"]
-    if page_obj.number == 1 and active_polls:
-        page_obj.object_list = list(active_polls) + list(page_obj.object_list)
-
     return render(request, "home.html", {
         "page_obj": page_obj,  
-        "special_posts": SpecialPost.objects.all().order_by("-id"),
+        "special_posts": SpecialPost.objects.all().order_by("-id")[:10],
         "more_view_posts": Post.objects.published().order_by("-views", "-publish_date").filter(publish_date__gte=timezone.now()-timezone.timedelta(days=8))[:7],
         "featured_post": featured_posts,
         "tags": Tag.objects.annotate(post_count=Count("posts")).order_by("-post_count")[:100],

@@ -84,6 +84,9 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 "core.context_processors.categories",
             ],
+            'builtins': [
+                'core.templatetags.jalali_tags',
+            ],
         },
     },
 ]
@@ -246,3 +249,7 @@ SMS_BACKEND = config("SMS_BACKEND", default="accounts.sms.ConsoleSMSBackend")
 KAVENEGAR_API_KEY = config("KAVENEGAR_API_KEY", default="")
 KAVENEGAR_SENDER = config("KAVENEGAR_SENDER", default="")
 KAVENEGAR_OTP_TEMPLATE = config("KAVENEGAR_OTP_TEMPLATE", default="")
+
+# Amoot SMS (OTP)
+AMOOT_API_TOKEN = config("AMOOT_API_TOKEN", default="")
+AMOOT_SENDER = config("AMOOT_SENDER", default="Public")

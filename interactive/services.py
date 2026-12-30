@@ -1,8 +1,12 @@
+import os
+
 from django.contrib.contenttypes.models import ContentType
+from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db.models import Count
+from django.utils import timezone
 
-from news.models import Post
+from news.models import Post, PostStatus
 
 from .models import Comment, Reaction, Report, ReportStatus
 
@@ -200,3 +204,52 @@ def attach_post_interaction_counts(posts):
         post.likes = counts["likes"]
         post.dislikes = counts["dislikes"]
     return posts
+
+
+def sync_report_post(report):
+    """Create, update, or unpublish the news Post linked to an approved report."""
+    post = report.published_post
+    should_publish = report.status == ReportStatus.APPROVED and report.publish_as_post
+    if should_publish:
+        summary = (report.body or "").strip().replace("\n", " ")[:300]
+        if post is None:
+            post = Post(
+                title=report.title[:200],
+                summary=summary,
+                content=report.body,
+                status=PostStatus.PUBLISHED,
+                publish_date=report.approved_at or timezone.now(),
+                author=None if report.is_anonymous else report.author,
+            )
+            if report.image:
+                try:
+                    report.image.open("rb")
+                    post.image.save(
+                        os.path.basename(report.image.name),
+                        ContentFile(report.image.read()),
+                        save=False,
+                    )
+                except Exception:
+                    pass
+                finally:
+                    try:
+                        report.image.close()
+                    except Exception:
+                        pass
+            post.save()
+            Report.objects.filter(pk=report.pk).update(published_post=post)
+            report.published_post = post
+            return post
+        post.title = report.title[:200]
+        post.summary = summary
+        post.content = report.body
+        post.author = None if report.is_anonymous else report.author
+        post.status = PostStatus.PUBLISHED
+        if not post.publish_date:
+            post.publish_date = report.approved_at or timezone.now()
+        post.save()
+        return post
+    if post is not None and post.status != PostStatus.DRAFT:
+        post.status = PostStatus.DRAFT
+        post.save()
+    return post

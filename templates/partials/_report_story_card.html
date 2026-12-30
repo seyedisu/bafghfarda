@@ -1,0 +1,25 @@
+{% load static %}
+<article class="story-card rounded-2xl flex flex-col group">
+  <a href="{{ report.get_absolute_url }}" class="text-right block no-underline">
+    <div class="story-visual">
+      {% if report.image %}
+        <img src="{{ report.image.url }}" alt="{{ report.title }}" class="story-img" loading="lazy">
+      {% else %}
+        <div class="story-no-image">گزارش شهروندی</div>
+      {% endif %}
+    </div>
+    <div class="p-4">
+      <span class="text-xs font-bold text-[var(--orange)]">گزارش شهروندی</span>
+      <h3 class="text-base font-extrabold leading-7 mt-2 mb-2">{{ report.title }}</h3>
+      {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
+      <p class="text-sm leading-6 text-[var(--muted)] m-0">{{ report.body|truncatechars:140 }}</p>
+    </div>
+  </a>
+  <div class="px-4 pb-4 mt-auto flex flex-wrap justify-between items-center gap-2">
+    <span class="meta">
+      <span class="post-date">{{ report.created_at|jalali }}</span>
+      · {{ report.views }} بازدید · 👍 {{ report.likes|default:0 }} · 👎 {{ report.dislikes|default:0 }} · 💬 {{ report.comments_count|default:0 }}
+    </span>
+    <a class="text-xs font-bold text-[var(--orange)] no-underline" href="{{ report.get_absolute_url }}">مطالعه</a>
+  </div>
+</article>

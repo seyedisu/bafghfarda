@@ -110,6 +110,8 @@ function formatPostDate() {
 
     const value = element.dataset.date;
 
+    if (!value) return;
+
     // مثال:
     // 2023/01/31 23:48
     const match = value.match(

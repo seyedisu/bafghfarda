@@ -771,3 +771,42 @@
 .comment-card-target a { color: var(--orange); text-decoration: none; font-weight: 700; }
 .poll-story-visual { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(217,102,32,.12), rgba(217,102,32,.32)); min-height: 150px; }
 .poll-story-mark { font-size: 3rem; opacity: .85; }
+
+
+/* ==================== Report search ==================== */
+.report-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin: 1rem 0;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.report-search-input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: transparent;
+  color: inherit;
+  padding: .55rem .75rem;
+  font-size: .88rem;
+}
+.report-search-input:focus {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+.report-search-clear {
+  color: var(--orange);
+  font-weight: 700;
+  font-size: .82rem;
+  text-decoration: none;
+}
+.report-search-summary {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: .85rem;
+}

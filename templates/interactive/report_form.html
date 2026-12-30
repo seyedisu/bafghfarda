@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}ارسال گزارش خبرنگار{% endblock %}
-{% block route_title %}<a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a> ⤍ <a href="{% url 'interactive:report_create' %}" class="nav-link">خبرنگار</a>{% endblock %}
+{% block title %}ارسال گزارش شهروندی{% endblock %}
+{% block route_title %}<a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a> ⤍ <a href="{% url 'interactive:report_create' %}" class="nav-link">ارسال گزارش</a>{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">{% endblock %}
 
 {% block content %}
@@ -30,6 +30,12 @@
       <label for="report-image" class="report-label">تصویر گزارش (اختیاری)</label>
       <input id="report-image" name="image" type="file" accept="image/*" class="report-file">
       <p class="report-note">ارسال تصویر اجباری نیست. حداکثر حجم تصویر ۳ مگابایت است.</p>
+
+      <label class="report-check">
+        <input type="checkbox" name="is_anonymous" value="1" {% if data.is_anonymous %}checked{% endif %}>
+        <span>ارسال به صورت ناشناس</span>
+      </label>
+      <p class="report-note">اگر این گزینه را فعال کنید، نام شما در سایت نمایش داده نمی‌شود. مدیران برای بررسی گزارش، نویسنده را می‌بینند.</p>
 
       {% if follow_up_enabled %}
         <label class="report-check">

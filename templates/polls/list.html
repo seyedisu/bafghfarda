@@ -4,6 +4,8 @@
 {% block route_title %}<a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=4">{% endblock %}
 
+{% block meta_description %}نظرسنجی‌های بافق‌فردا؛ رأی و مشارکت در نظرسنجی‌های محلی{% endblock meta_description %}
+
 {% block content %}
 <section class="view w-full max-w-[100rem] mx-auto px-4 py-9">
   <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)]">

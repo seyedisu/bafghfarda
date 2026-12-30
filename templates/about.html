@@ -4,9 +4,7 @@
 {% block route_title %}<a href="{% url "home:about" %}" class="nav-link">درباره ما</a> ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/about.css' %}">{% endblock %}
 {% block extra_js %}<script src="{% static 'js/about.js' %}"></script>{% endblock %}
-{% block link %}
-  <meta name="description" content="BafghFarda is a news website for Bafq city in Yazd/Iran">
-{% endblock link %}
+{% block meta_description %}درباره بافق‌فردا، رسانه خبری-تحلیلی مستقل شهرستان بافق و راه‌های ارتباط با ما{% endblock meta_description %}
 
 {% block content %}
 <section class="view w-full max-w-4xl mx-auto px-4 py-9">

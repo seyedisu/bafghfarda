@@ -1,5 +1,7 @@
 from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.forms.models import BaseInlineFormSet
 from django.utils import timezone
 from django.utils.html import format_html
 
@@ -20,8 +22,29 @@ def _jalali(value):
         return value.strftime("%Y/%m/%d - %H:%M")
 
 
+class PollOptionInlineFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        if getattr(self.instance, "status", None) != PollStatus.APPROVED:
+            return
+        kept = 0
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data:
+                continue
+            if data.get("DELETE"):
+                continue
+            if (data.get("text") or "").strip():
+                kept += 1
+        if kept < 2:
+            raise ValidationError("نظرسنجی منتشرشده باید حداقل دو گزینه داشته باشد.")
+
+
 class PollOptionInline(admin.StackedInline):
     model = PollOption
+    formset = PollOptionInlineFormSet
     extra = 3
     fields = ("text", "order")
     verbose_name = "گزینه نظرسنجی"
@@ -138,7 +161,11 @@ class PollAdmin(admin.ModelAdmin):
     def approve_polls(self, request, queryset):
         now = timezone.now()
         updated = 0
+        skipped = 0
         for poll in queryset:
+            if poll.options.count() < 2:
+                skipped += 1
+                continue
             old_status = poll.status
             if old_status != PollStatus.APPROVED:
                 poll.push_sent_at = None
@@ -148,7 +175,14 @@ class PollAdmin(admin.ModelAdmin):
             poll.status = PollStatus.APPROVED
             poll.save()
             updated += 1
-        self.message_user(request, f"{updated} نظرسنجی منتشر شد.", messages.SUCCESS)
+        if updated:
+            self.message_user(request, f"{updated} نظرسنجی منتشر شد.", messages.SUCCESS)
+        if skipped:
+            self.message_user(
+                request,
+                f"{skipped} نظرسنجی به دلیل نداشتن حداقل دو گزینه منتشر نشد.",
+                messages.WARNING,
+            )
 
     @admin.action(description="برگشت به پیش‌نویس")
     def draft_polls(self, request, queryset):

@@ -45,8 +45,10 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
     list_display = (
         "title",
         "author_column",
+        "anonymous_column",
         "image_preview",
         "status_column",
+        "publish_as_post_column",
         "follow_up_column",
         "archive_column",
         "views",
@@ -76,6 +78,9 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
         "approved_at",
         "approved_by",
         "archived_at",
+        "is_anonymous",
+        "publish_as_post",
+        "published_post",
     )
     actions = (
         "approve_reports",
@@ -107,11 +112,14 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
             "created_at_jalali",
             "approved_at_jalali",
             "approved_by",
+            "is_anonymous",
+            "publish_as_post",
+            "published_post",
         ]
 
     def get_readonly_fields(self, request, obj=None):
         if request.user.is_superuser:
-            return ("image_preview",)
+            return ("image_preview", "published_post")
         return (
             "author",
             "image_preview",
@@ -120,6 +128,8 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
             "views_display",
             "created_at_jalali",
             "approved_at_jalali",
+            "is_anonymous",
+            "published_post",
         )
 
     def has_module_permission(self, request):
@@ -151,6 +161,9 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
                 if not obj.approved_by_id:
                     obj.approved_by = request.user
             super().save_model(request, obj, form, change)
+            from .services import sync_report_post
+
+            sync_report_post(obj)
             return
 
         if obj.status == ReportStatus.APPROVED:
@@ -161,10 +174,28 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
             obj.approved_at = None
             obj.approved_by = None
         super().save_model(request, obj, form, change)
+        from .services import sync_report_post
 
-    @admin.display(description="خبرنگار", ordering="author__username")
+        sync_report_post(obj)
+
+    @admin.display(description="فرستنده", ordering="author__username")
     def author_column(self, obj):
-        return obj.author_name
+        return obj.real_author_name
+
+    @admin.display(description="ناشناس", boolean=True)
+    def anonymous_column(self, obj):
+        return obj.is_anonymous
+
+    @admin.display(description="انتشار به‌عنوان خبر")
+    def publish_as_post_column(self, obj):
+        if obj.published_post_id:
+            return format_html(
+                '<a href="{}" target="_blank">مشاهده خبر ↗</a>',
+                obj.published_post.get_absolute_url(),
+            )
+        if obj.publish_as_post:
+            return "در انتظار تایید"
+        return "—"
 
     @admin.display(description="تصویر")
     def image_preview(self, obj):
@@ -239,21 +270,32 @@ class ReportAdmin(JalaliDateTimeAdminMixin, admin.ModelAdmin):
 
     @admin.action(description="تایید گزارش‌های انتخاب‌شده")
     def approve_reports(self, request, queryset):
-        updated = queryset.exclude(status=ReportStatus.APPROVED).update(
-            status=ReportStatus.APPROVED,
-            approved_at=timezone.now(),
-            approved_by=request.user,
-            archived_at=None,
-        )
+        from .services import sync_report_post
+
+        updated = 0
+        for report in queryset:
+            if report.status != ReportStatus.APPROVED:
+                report.status = ReportStatus.APPROVED
+                report.approved_at = timezone.now()
+                report.approved_by = request.user
+                report.archived_at = None
+                report.save()
+                updated += 1
+            sync_report_post(report)
         self.message_user(request, f"{updated} گزارش تایید شد.", messages.SUCCESS)
 
     @admin.action(description="رد گزارش‌های انتخاب‌شده")
     def reject_reports(self, request, queryset):
-        updated = queryset.exclude(status=ReportStatus.REJECTED).update(
-            status=ReportStatus.REJECTED,
-            approved_at=None,
-            approved_by=request.user,
-        )
+        from .services import sync_report_post
+
+        updated = 0
+        for report in queryset.exclude(status=ReportStatus.REJECTED):
+            report.status = ReportStatus.REJECTED
+            report.approved_at = None
+            report.approved_by = request.user
+            report.save()
+            sync_report_post(report)
+            updated += 1
         self.message_user(request, f"{updated} گزارش رد شد.", messages.WARNING)
 
     @admin.action(description="آرشیو گزارش‌های انتخاب‌شده")

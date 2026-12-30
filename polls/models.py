@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -94,6 +95,13 @@ class Poll(models.Model):
 
     def __str__(self):
         return self.question
+
+    def clean(self):
+        super().clean()
+        if self.start_at and self.end_at and self.end_at <= self.start_at:
+            raise ValidationError({"end_at": "زمان پایان باید بعد از زمان شروع باشد."})
+        if self.max_choices is not None and self.max_choices < 1:
+            raise ValidationError({"max_choices": "حداکثر تعداد گزینه باید حداقل ۱ باشد."})
 
     def save(self, *args, **kwargs):
         if not self.slug:

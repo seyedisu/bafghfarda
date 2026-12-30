@@ -2,7 +2,8 @@
 
 COMMENT_MODERATOR_GROUP = "مدیر کامنت‌ها"
 REPORT_MODERATOR_GROUP = "مدیر گزارش‌ها"
-MODERATOR_GROUPS = (COMMENT_MODERATOR_GROUP, REPORT_MODERATOR_GROUP)
+LEGACY_MODERATOR_GROUPS = ("مدیر تعاملی", "مدیر کل")
+MODERATOR_GROUPS = (COMMENT_MODERATOR_GROUP, REPORT_MODERATOR_GROUP, *LEGACY_MODERATOR_GROUPS)
 
 COMMENT_MODERATE_PERM = "interactive.moderate_comments"
 REPORT_APPROVE_PERM = "interactive.approve_reports"
@@ -20,6 +21,8 @@ def is_comment_moderator(user):
     return (
         user.is_superuser
         or _in_group(user, COMMENT_MODERATOR_GROUP)
+        or _in_group(user, "مدیر تعاملی")
+        or _in_group(user, "مدیر کل")
         or user.has_perm(COMMENT_MODERATE_PERM)
     )
 
@@ -30,6 +33,8 @@ def is_report_moderator(user):
     return (
         user.is_superuser
         or _in_group(user, REPORT_MODERATOR_GROUP)
+        or _in_group(user, "مدیر تعاملی")
+        or _in_group(user, "مدیر کل")
         or user.has_perm(REPORT_APPROVE_PERM)
     )
 

@@ -1,9 +1,10 @@
 import json
+from urllib.parse import quote_plus
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -49,13 +50,14 @@ def report_list(request):
 @login_required
 def report_create(request):
     error = ""
-    data = {"title": "", "body": ""}
+    data = {"title": "", "body": "", "is_anonymous": False}
     if request.method == "POST":
         title = (request.POST.get("title") or "").strip()
         body = (request.POST.get("body") or "").strip()
         image = request.FILES.get("image")
         needs_follow_up = bool(request.POST.get("needs_follow_up"))
-        data = {"title": title, "body": body, "needs_follow_up": needs_follow_up}
+        is_anonymous = bool(request.POST.get("is_anonymous"))
+        data = {"title": title, "body": body, "needs_follow_up": needs_follow_up, "is_anonymous": is_anonymous}
 
         if not title:
             error = "عنوان گزارش را وارد کنید."
@@ -69,6 +71,7 @@ def report_create(request):
                 author=request.user,
                 title=title,
                 body=body,
+                is_anonymous=is_anonymous,
                 follow_up_requested=needs_follow_up and settings_obj.follow_up_enabled,
             )
             if image is not None:
@@ -267,6 +270,7 @@ def report_moderate(request, pk):
         report.archived_at = None
     messages.success(request, "وضعیت گزارش به‌روزرسانی شد.")
     report.save()
+    services.sync_report_post(report)
     return redirect(report.get_absolute_url())
 
 

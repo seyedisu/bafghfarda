@@ -1,4 +1,6 @@
+from django.db import transaction
 from django.db.models import Count
+from django.utils import timezone
 
 from .models import Poll, PollOption, PollVote
 
@@ -42,6 +44,10 @@ def attach_poll_results(polls, user=None):
 
 def vote(poll, user, option_ids):
     """Save a single or multiple-choice vote. Returns (options, error)."""
+    if not poll.is_active or poll.status != "approved":
+        return None, "این نظرسنجی فعال نیست."
+    if not poll.options.exists():
+        return None, "این نظرسنجی هنوز گزینه‌ای ندارد."
     if not isinstance(option_ids, (list, tuple, set)):
         option_ids = [option_ids]
     ids = []
@@ -60,17 +66,19 @@ def vote(poll, user, option_ids):
         return None, "گزینه انتخاب‌شده معتبر نیست."
 
     if not poll.allow_multiple:
-        ids = ids[:1]
+        if len(ids) != 1:
+            return None, "برای این نظرسنجی فقط یک گزینه را انتخاب کنید."
     elif poll.max_choices and len(ids) > poll.max_choices:
         return None, f"حداکثر {poll.max_choices} گزینه می‌توانید انتخاب کنید."
 
-    PollVote.objects.filter(poll=poll, user=user).exclude(option_id__in=ids).delete()
-    existing = set(
-        PollVote.objects.filter(poll=poll, user=user).values_list("option_id", flat=True)
-    )
-    for option_id in ids:
-        if option_id not in existing:
-            PollVote.objects.create(poll=poll, user=user, option_id=option_id)
+    with transaction.atomic():
+        PollVote.objects.filter(poll=poll, user=user).exclude(option_id__in=ids).delete()
+        existing = set(
+            PollVote.objects.filter(poll=poll, user=user).values_list("option_id", flat=True)
+        )
+        for option_id in ids:
+            if option_id not in existing:
+                PollVote.objects.create(poll=poll, user=user, option_id=option_id)
     return PollOption.objects.filter(poll=poll, pk__in=ids), None
 
 

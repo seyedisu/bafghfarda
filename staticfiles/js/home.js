@@ -1,71 +1,127 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const slider = document.querySelector("[data-hero-slider]");
+  if (!slider) return;
 
-  const track = document.querySelector(".hero-track");
-  const slides = document.querySelectorAll(".hero-track > article");
-
+  const track = slider.querySelector("[data-hero-track]");
+  const slides = Array.from(slider.querySelectorAll("[data-hero-slide]"));
   if (!track || slides.length === 0) return;
 
+  const dots = Array.from(slider.querySelectorAll("[data-hero-dot]"));
+  const prevBtn = slider.querySelector("[data-hero-prev]");
+  const nextBtn = slider.querySelector("[data-hero-next]");
+  const pauseBtn = slider.querySelector("[data-hero-pause]");
+  const currentEl = slider.querySelector("[data-hero-current]");
+  const progressEl = slider.querySelector("[data-hero-progress]");
+
+  const AUTOPLAY_MS = 6000;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const faDigits = (value) => String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
   let index = 0;
-  let startX = 0;
-  let isDragging = false;
-  let autoSlide;
+  let timer = null;
+  let paused = false;
+  let pointerStartX = null;
 
-  function goToSlide(i) {
-    index = (i + slides.length) % slides.length;
+  if (slides.length <= 1) {
+    slider.querySelector(".hero-controls")?.remove();
+  }
+
+  function restartProgress() {
+    if (!progressEl) return;
+    progressEl.classList.remove("is-running");
+    void progressEl.offsetWidth;
+    if (!paused && !reducedMotion && slides.length > 1) {
+      progressEl.classList.add("is-running");
+    }
+  }
+
+  function goToSlide(nextIndex, restart = true) {
+    index = (nextIndex + slides.length) % slides.length;
     track.style.transform = `translateX(-${index * 100}%)`;
+    slides.forEach((slide, i) => {
+      slide.setAttribute("aria-hidden", i === index ? "false" : "true");
+    });
+    dots.forEach((dot, i) => {
+      const active = i === index;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (currentEl) currentEl.textContent = faDigits(index + 1);
+    if (restart) restartProgress();
   }
 
-  function startAutoSlide() {
-    autoSlide = setInterval(() => {
-      goToSlide(index + 1);
-    }, 5000);
+  function stopAuto() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
   }
 
-  function stopAutoSlide() {
-    clearInterval(autoSlide);
+  function startAuto() {
+    stopAuto();
+    if (paused || reducedMotion || slides.length <= 1 || document.hidden) return;
+    timer = setInterval(() => goToSlide(index + 1), AUTOPLAY_MS);
   }
 
-  startAutoSlide();
+  function setPaused(value) {
+    paused = value;
+    if (pauseBtn) {
+      pauseBtn.setAttribute("aria-pressed", String(paused));
+      pauseBtn.textContent = paused ? "پخش" : "توقف";
+      pauseBtn.setAttribute("aria-label", paused ? "شروع پخش خودکار" : "توقف پخش خودکار");
+    }
+    if (paused) {
+      stopAuto();
+      progressEl?.classList.remove("is-running");
+    } else {
+      restartProgress();
+      startAuto();
+    }
+  }
 
-  // touch
-  track.addEventListener("touchstart", (e) => {
-    startX = e.touches[0].clientX;
-    isDragging = true;
-    stopAutoSlide();
+  if (prevBtn) prevBtn.addEventListener("click", () => { goToSlide(index - 1); startAuto(); });
+  if (nextBtn) nextBtn.addEventListener("click", () => { goToSlide(index + 1); startAuto(); });
+  if (pauseBtn) pauseBtn.addEventListener("click", () => setPaused(!paused));
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      goToSlide(Number(dot.dataset.heroDot || 0));
+      startAuto();
+    });
   });
 
-  track.addEventListener("touchend", (e) => {
-    if (!isDragging) return;
+  slider.addEventListener("mouseenter", () => { if (!paused) stopAuto(); });
+  slider.addEventListener("mouseleave", () => { if (!paused) startAuto(); });
+  slider.addEventListener("focusin", () => { if (!paused) stopAuto(); });
+  slider.addEventListener("focusout", () => { if (!paused) startAuto(); });
 
-    let endX = e.changedTouches[0].clientX;
-    let diff = startX - endX;
-
-    if (diff > 50) goToSlide(index + 1);
-    else if (diff < -50) goToSlide(index - 1);
-
-    isDragging = false;
-    startAutoSlide();
+  slider.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") { goToSlide(index - 1); startAuto(); }
+    if (event.key === "ArrowRight") { goToSlide(index + 1); startAuto(); }
   });
 
-  // mouse
-  let isDown = false;
-
-  track.addEventListener("mousedown", (e) => {
-    isDown = true;
-    startX = e.clientX;
-    stopAutoSlide();
+  slider.addEventListener("pointerdown", (event) => {
+    pointerStartX = event.clientX;
+  });
+  slider.addEventListener("pointerup", (event) => {
+    if (pointerStartX === null) return;
+    const diff = pointerStartX - event.clientX;
+    pointerStartX = null;
+    if (Math.abs(diff) < 50) return;
+    goToSlide(index + (diff > 0 ? 1 : -1));
+    startAuto();
   });
 
-  track.addEventListener("mouseup", (e) => {
-    if (!isDown) return;
-
-    let diff = startX - e.clientX;
-
-    if (diff > 50) goToSlide(index + 1);
-    else if (diff < -50) goToSlide(index - 1);
-
-    isDown = false;
-    startAutoSlide();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAuto();
+    else if (!paused) startAuto();
   });
 
+  slider.addEventListener("touchstart", () => { if (!paused) stopAuto(); }, { passive: true });
+  slider.addEventListener("touchend", () => { if (!paused) startAuto(); }, { passive: true });
+
+  goToSlide(0, false);
+  if (!reducedMotion && slides.length > 1) {
+    restartProgress();
+    startAuto();
+  }
 });

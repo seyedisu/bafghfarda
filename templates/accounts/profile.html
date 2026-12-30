@@ -73,32 +73,20 @@
     </section>
 
     <section class="account-card">
-      <h2 class="account-card-title">گروه‌های مدیریتی</h2>
-      <p class="account-danger-text">می‌توانید عضو گروه‌های مدیریتی زیر شوید یا از آن‌ها خارج شوید.</p>
+      <h2 class="account-card-title">دسترسی مدیریتی</h2>
+      <p class="account-danger-text">دسترسی‌های مدیریتی فقط توسط مدیر ارشد تعیین می‌شود. برای دریافت دسترسی با مدیر ارشد تماس بگیرید.</p>
       <div class="grid gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <strong class="block">مدیر کامنت‌ها</strong>
-            <span class="text-xs text-[var(--muted)]">{% if is_comment_moderator %}عضو این گروه هستید.{% else %}عضو این گروه نیستید.{% endif %}</span>
+            <span class="text-xs text-[var(--muted)]">{% if is_comment_moderator %}این دسترسی را دارید.{% else %}این دسترسی را ندارید.{% endif %}</span>
           </div>
-          <form method="post" action="{% url 'accounts:profile' %}">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="toggle_group">
-            <input type="hidden" name="group" value="{{ comment_group_name }}">
-            <button type="submit" class="{% if is_comment_moderator %}account-danger-btn{% else %}account-outline-btn{% endif %}">{% if is_comment_moderator %}خروج از گروه{% else %}عضویت در گروه{% endif %}</button>
-          </form>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <strong class="block">مدیر گزارش‌ها</strong>
-            <span class="text-xs text-[var(--muted)]">{% if is_report_moderator %}عضو این گروه هستید.{% else %}عضو این گروه نیستید.{% endif %}</span>
+            <span class="text-xs text-[var(--muted)]">{% if is_report_moderator %}این دسترسی را دارید.{% else %}این دسترسی را ندارید.{% endif %}</span>
           </div>
-          <form method="post" action="{% url 'accounts:profile' %}">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="toggle_group">
-            <input type="hidden" name="group" value="{{ report_group_name }}">
-            <button type="submit" class="{% if is_report_moderator %}account-danger-btn{% else %}account-outline-btn{% endif %}">{% if is_report_moderator %}خروج از گروه{% else %}عضویت در گروه{% endif %}</button>
-          </form>
         </div>
       </div>
     </section>

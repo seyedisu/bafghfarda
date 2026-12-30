@@ -1,16 +1,32 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ post.title }}{% endblock %}
-{% block route_title %}<a href="{{ post.get_absolute_url }}" class="nav-link">{{ post.title|truncatewords:10 }}</a> ⤍ <a href="{{ post.category.get_absolute_url }}" class="nav-link">{{ post.category.name }} ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
+{% block route_title %}<a href="{{ post.get_absolute_url }}" class="nav-link">{{ post.title|truncatewords:10 }}</a> ⤍ {% if post.category %}<a href="{{ post.category.get_absolute_url }}" class="nav-link">{{ post.category.name }}</a> ⤍ {% endif %}<a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
   <link rel="stylesheet" href="{% static 'css/interactive.css' %}">
 {% endblock %}
-{% if post.meta_description %}
-  {% block link %}
-    <meta name="description" content="{{ post.meta_description }}">
-  {% endblock link %}
-{% endif %}
+{% block meta_description %}{% firstof post.meta_description post.summary post.title %}{% endblock meta_description %}
+{% block og_title %}{{ post.title }}{% endblock og_title %}
+{% block og_description %}{% firstof post.meta_description post.summary post.title %}{% endblock og_description %}
+{% block og_type %}article{% endblock og_type %}
+{% block og_image %}{% if post.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}">{% endif %}{% endblock og_image %}
+{% block structured_data %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": "{{ post.title|escapejs }}",
+    "description": "{{ post.meta_description|default:post.summary|default:post.title|escapejs }}",
+    "datePublished": "{{ post.publish_date|date:'c' }}",
+    "dateModified": "{{ post.updated_date|date:'c' }}",
+    "mainEntityOfPage": "{{ request.scheme }}://{{ request.get_host }}{{ post.get_absolute_url }}",
+    "author": {"@type": "Person", "name": "{{ post.author.first_name|default:'بافق‌فردا'|escapejs }} {{ post.author.last_name|default:''|escapejs }}"},
+    "publisher": {"@type": "Organization", "name": "بافق‌فردا"},
+    "inLanguage": "fa-IR"
+  }
+  </script>
+{% endblock structured_data %}
 
 {# Expected context: post (with .title .summary .date .time .author .views .body
    .category.slug .category.name .tags -> iterable of {name, slug}) #}
@@ -25,7 +41,7 @@
   {% endif %}
 
   <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
-    <span id="post-date" data-date="{{ post.publish_date|date:'Y/m/d H:i' }}"></span>
+    <span id="post-date" class="post-date">{{ post.publish_date|jalali_datetime }}</span>
     <span>بازدید: {{ post.views }}</span>
     <span>نویسنده: {{ post.author.first_name }} {{ post.author.last_name }}</span>
   </div>

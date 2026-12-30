@@ -270,32 +270,14 @@ def profile_view(request):
         return redirect(f"{reverse('accounts:auth')}?next={next_url}")
 
     from interactive.models import Comment, Report
-    from interactive.permissions import (
-        COMMENT_MODERATOR_GROUP,
-        MODERATOR_GROUPS,
-        REPORT_MODERATOR_GROUP,
-        is_comment_moderator,
-        is_report_moderator,
-    )
+    from interactive.permissions import is_comment_moderator, is_report_moderator
 
     user = request.user
     error = ""
     if request.method == "POST":
         action = request.POST.get("action", "")
         if action == "toggle_group":
-            from django.contrib.auth.models import Group
-
-            group_name = (request.POST.get("group") or "").strip()
-            if group_name in MODERATOR_GROUPS:
-                group, _ = Group.objects.get_or_create(name=group_name)
-                if user.groups.filter(pk=group.pk).exists():
-                    user.groups.remove(group)
-                    messages.success(request, f"از گروه «{group_name}» خارج شدید.")
-                else:
-                    user.groups.add(group)
-                    messages.success(request, f"عضو گروه «{group_name}» شدید.")
-            else:
-                messages.error(request, "گروه انتخاب‌شده معتبر نیست.")
+            messages.error(request, "تغییر دسترسی‌های مدیریتی فقط توسط مدیر ارشد انجام می‌شود.")
             return redirect(reverse("accounts:profile"))
         if action == "logout":
             logout(request)
@@ -339,8 +321,6 @@ def profile_view(request):
         "approved_reports_count": Report.objects.filter(author=user, status="approved").count(),
         "pending_reports_count": Report.objects.filter(author=user, status="pending").count(),
         "joined_at": _jalali_datetime(user.date_joined),
-        "comment_group_name": COMMENT_MODERATOR_GROUP,
-        "report_group_name": REPORT_MODERATOR_GROUP,
         "is_comment_moderator": is_comment_mod,
         "is_report_moderator": is_report_mod,
         "can_access_moderation": is_comment_mod or is_report_mod,

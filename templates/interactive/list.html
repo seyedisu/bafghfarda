@@ -2,7 +2,8 @@
 {% load static %}
 {% block title %}بافق‌فردا تعاملی{% endblock %}
 {% block route_title %}<a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=5">{% endblock %}
+{% block meta_description %}گزارش‌های تاییدشده شهروندان و خبرنگاران بافق‌فردا{% endblock meta_description %}
 {% block extra_js %}
   <script src="{% static 'js/news_detail.js' %}"></script>
   <script src="{% static 'js/interactions.js' %}"></script>
@@ -21,33 +22,11 @@
 
   {% include "partials/_ad_banner.html" with ad=interactive_ad inline=True %}
 
+
   {% if page_obj.object_list %}
     <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
       {% for report in page_obj %}
-        <article class="story-card rounded-2xl flex flex-col group">
-          <a href="{{ report.get_absolute_url }}" class="text-right block no-underline">
-            <div class="story-visual">
-              {% if report.image %}
-                <img src="{{ report.image.url }}" alt="{{ report.title }}" class="story-img" loading="lazy">
-              {% else %}
-                <div class="story-no-image">گزارش خبرنگار</div>
-              {% endif %}
-            </div>
-            <div class="p-4">
-              <span class="text-xs font-bold text-[var(--orange)]">گزارش خبرنگار · {{ report.author_name }}</span>
-              <h3 class="text-base font-extrabold leading-7 mt-2 mb-2">{{ report.title }}</h3>
-              {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
-              <p class="text-sm leading-6 text-[var(--muted)] m-0">{{ report.body|truncatechars:140 }}</p>
-            </div>
-          </a>
-          <div class="px-4 pb-4 mt-auto flex flex-wrap justify-between items-center gap-2">
-            <span class="meta">
-              <span class="post-date" data-date="{{ report.created_at|date:'Y/m/d' }}"></span>
-              · {{ report.views }} بازدید · 👍 {{ report.likes }} · 👎 {{ report.dislikes }} · 💬 {{ report.comments_count }}
-            </span>
-            <a class="text-xs font-bold text-[var(--orange)] no-underline" href="{{ report.get_absolute_url }}">مطالعه</a>
-          </div>
-        </article>
+        {% include "partials/_report_story_card.html" %}
       {% endfor %}
     </div>
     {% include "partials/_pagination.html" %}

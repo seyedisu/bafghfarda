@@ -6,6 +6,11 @@
   <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
   <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">
 {% endblock %}
+{% block meta_description %}{{ report.body|striptags|truncatechars:155 }}{% endblock meta_description %}
+{% block og_title %}{{ report.title }}{% endblock og_title %}
+{% block og_type %}article{% endblock og_type %}
+{% block og_description %}{{ report.body|striptags|truncatechars:155 }}{% endblock og_description %}
+{% block og_image %}{% if report.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ report.image.url }}">{% endif %}{% endblock og_image %}
 {% block extra_js %}
   <script src="{% static 'js/interactions.js' %}"></script>
   <script src="{% static 'js/news_detail.js' %}?v=3"></script>
@@ -78,10 +83,11 @@
   <h1 class="text-3xl md:text-4xl font-extrabold leading-[1.8] mt-4 mb-4">{{ report.title }}</h1>
 
   <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
-    <span class="text-xs font-bold text-[var(--orange)]">گزارش خبرنگار</span>
+    <span class="text-xs font-bold text-[var(--orange)]">گزارش شهروندی</span>
     <span>خبرنگار: {{ report.author_name }}</span>
+    {% if is_moderator and report.is_anonymous %}<span>فرستنده واقعی (فقط مدیران): {{ report.real_author_name }}</span>{% endif %}
     <span>بازدید: {{ report.views }}</span>
-    <span class="post-date" data-date="{{ report.created_at|date:'Y/m/d H:i' }}"></span>
+    <span class="post-date">{{ report.created_at|jalali_datetime }}</span>
   </div>
 
   {% if report.image %}

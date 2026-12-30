@@ -14,7 +14,7 @@ PAGE_SIZE = 24
 
 
 def poll_list(request):
-    qs = Poll.objects.approved().order_by("-start_at", "-id")
+    qs = Poll.objects.approved().filter(options__isnull=False).distinct().order_by("-start_at", "-id")
     paginator = Paginator(qs, PAGE_SIZE)
     page_obj = paginator.get_page(request.GET.get("page", 1))
     polls = list(page_obj.object_list)
@@ -64,7 +64,7 @@ def poll_short_link(request, pk):
 @login_required
 @require_POST
 def poll_vote(request, pk):
-    poll = get_object_or_404(Poll, pk=pk)
+    poll = get_object_or_404(Poll.objects.filter(status=PollStatus.APPROVED), pk=pk)
     default_url = poll.get_absolute_url()
     next_url = request.POST.get("next") or default_url
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):

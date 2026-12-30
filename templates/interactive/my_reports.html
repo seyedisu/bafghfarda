@@ -32,7 +32,7 @@
             <div class="my-report-head">
               <span class="report-status report-status-{{ report.status }}">{{ report.get_status_display }}</span>
               {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
-              <span class="meta"><span class="post-date" data-date="{{ report.created_at|date:'Y/m/d' }}"></span> · {{ report.views }} بازدید · 👍 {{ report.likes }} · 👎 {{ report.dislikes }} · 💬 {{ report.comments_count }}</span>
+              <span class="meta"><span class="post-date">{{ report.created_at|jalali }}</span> · {{ report.views }} بازدید · 👍 {{ report.likes }} · 👎 {{ report.dislikes }} · 💬 {{ report.comments_count }}</span>
             </div>
             <h2><a href="{{ report.get_absolute_url }}">{{ report.title }}</a></h2>
             <p>{{ report.body|truncatechars:180 }}</p>

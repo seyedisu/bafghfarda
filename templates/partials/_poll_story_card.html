@@ -23,7 +23,7 @@
     </div>
   </a>
   <div class="px-4 pb-4 mt-auto flex flex-wrap justify-between items-center gap-2">
-    <span class="meta"><span class="post-date" data-date="{{ post.start_at|date:'Y/m/d' }}"></span> · {{ post.views }} بازدید · 👍 {{ post.likes|default:0 }} · 👎 {{ post.dislikes|default:0 }} · 💬 {{ post.comments_count|default:0 }}{% if post.is_ended %} · پایان یافته{% endif %}</span>
+    <span class="meta"><span class="post-date">{{ post.start_at|jalali }}</span> · {{ post.views }} بازدید · 👍 {{ post.likes|default:0 }} · 👎 {{ post.dislikes|default:0 }} · 💬 {{ post.comments_count|default:0 }}{% if post.is_ended %} · پایان یافته{% endif %}</span>
     <a class="text-xs font-bold text-[var(--orange)] no-underline" href="{{ post.get_absolute_url }}">مطالعه</a>
   </div>
 </article>

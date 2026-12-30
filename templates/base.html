@@ -10,7 +10,36 @@
   {% block link %}{% endblock link %}
 
   <title>بافق‌فردا | {% block title %}{% endblock %}</title>
-  
+  <meta name="description" content="{% block meta_description %}بافق‌فردا؛ رسانه خبری-تحلیلی مستقل شهرستان بافق برای پوشش اخبار، گزارش‌ها و نظرسنجی‌های محلی.{% endblock meta_description %}">
+  <meta name="robots" content="{% block meta_robots %}index, follow{% endblock meta_robots %}">
+  <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock canonical %}">
+  <link rel="alternate" type="application/rss+xml" title="خوراک RSS بافق‌فردا" href="{{ request.scheme }}://{{ request.get_host }}{% url 'news:RSS' %}">
+  <meta property="og:site_name" content="بافق‌فردا">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
+  <meta property="og:title" content="{% block og_title %}بافق‌فردا{% endblock og_title %}">
+  <meta property="og:description" content="{% block og_description %}رسانه خبری-تحلیلی مستقل شهرستان بافق{% endblock og_description %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% block og_image %}{% endblock og_image %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}بافق‌فردا{% endblock twitter_title %}">
+  <meta name="twitter:description" content="{% block twitter_description %}رسانه خبری-تحلیلی مستقل شهرستان بافق{% endblock twitter_description %}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "بافق‌فردا",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/",
+    "inLanguage": "fa-IR",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "{{ request.scheme }}://{{ request.get_host }}{% url 'search' %}?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+  {% block structured_data %}{% endblock %}
+
   <link rel="manifest" href="{% static 'manifest.json' %}">
   <link rel="icon" href="{% static 'logo/faveicon.png' %}">
 
@@ -100,7 +129,7 @@
 
     <nav class="navstrip category-nav hidden lg:block overflow-x-auto scroll-x smart-scroll" aria-label="دسته‌بندی اخبار">
       <div class="w-full max-w-[100rem] mx-auto px-4 py-3 flex items-center gap-5 min-w-max">
-        <a href="{% url 'home:home' %}" class="nav-link">صفحة اصلی</a>
+        <a href="{% url 'home:home' %}" class="nav-link">صفحه اصلی</a>
         <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>
         <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>
         {% for c in categories %}
@@ -127,6 +156,7 @@
           <a href="/">صفحه اصلی اخبار</a>
           <a href="/categories/">دسته‌بندی‌ها</a>
           <a href="/tags/">برچسب‌ها</a>
+          <a href="{% url 'archive:list' %}">آرشیو</a>
           <a href="/about">درباره ما</a>
           <a href="/news/feed">RSS</a>
         </nav>

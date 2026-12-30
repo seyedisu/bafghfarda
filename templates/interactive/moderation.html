@@ -19,7 +19,7 @@
       <div class="moderation-row">
         <div>
           <a href="{{ report.get_absolute_url }}" class="font-bold text-[var(--orange)] no-underline">{{ report.title }}</a>
-          <span class="meta"> — {{ report.author_name }} — {{ report.created_at_jalali }}</span>
+          <span class="meta"> — {{ report.real_author_name }}{% if report.is_anonymous %} (ناشناس در سایت){% endif %} — {{ report.created_at_jalali }}</span>
           {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
         </div>
         <div class="moderation-actions">
@@ -65,7 +65,7 @@
       <div class="moderation-row">
         <div>
           <strong>{{ comment.author_name }}</strong>: {{ comment.body|truncatechars:120 }}
-          <span class="meta"> — آرشیو: {{ comment.archived_at|date:"Y/m/d" }}</span>
+          <span class="meta"> — آرشیو: {{ comment.archived_at|jalali }}</span>
         </div>
         <form method="post" action="{% url 'interactive:comment_restore' comment.pk %}">
           {% csrf_token %}

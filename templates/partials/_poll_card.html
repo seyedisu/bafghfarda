@@ -1,7 +1,7 @@
 {% load static %}
 <article class="poll-card section-panel rounded-2xl" id="poll-{{ poll.pk }}">
   <div class="poll-head">
-    <span class="poll-badge">نظرسنجی</span>
+    {% if not hide_badge %}<span class="poll-badge">نظرسنجی</span>{% endif %}
     {% if poll.is_ended %}
       <span class="poll-closed">پایان یافته</span>
     {% elif not poll.is_active %}
@@ -18,7 +18,9 @@
     {% endif %}
   {% endif %}
 
-  {% if poll.is_active and user.is_authenticated %}
+  {% if not poll.poll_options %}
+    <p class="poll-desc">هنوز گزینه‌ای برای این نظرسنجی ثبت نشده است.</p>
+  {% elif poll.is_active and user.is_authenticated %}
     <form method="post" action="{% url 'polls:vote' poll.pk %}" class="poll-form">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}#poll-{{ poll.pk }}">

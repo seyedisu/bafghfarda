@@ -10,8 +10,8 @@ from . import models
 PAGE_SIZE = 24
 
 def category_detail(request, slug):
-    category = models.Category.objects.get(slug=slug)
-    posts = category.posts.published()
+    category = get_object_or_404(models.Category, slug=slug)
+    posts = category.posts.published().order_by("-publish_date")
     paginator = Paginator(posts, PAGE_SIZE)
 
     page_number = request.GET.get("page", 1)
@@ -36,11 +36,11 @@ def category_list(request):
 
 
 def tag_detail(request, slug):
-    tag = models.Tag.objects.get(slug=slug)
-    posts = tag.posts.published()
+    tag = get_object_or_404(models.Tag, slug=slug)
+    posts = tag.posts.published().order_by("-publish_date")
     paginator = Paginator(posts, PAGE_SIZE)
 
-    page_number = request.GET.get("page", 100)
+    page_number = request.GET.get("page", 1)
     page_obj = paginator.get_page(page_number)
     from interactive.services import attach_post_interaction_counts
     attach_post_interaction_counts(page_obj.object_list)

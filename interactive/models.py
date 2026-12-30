@@ -123,6 +123,20 @@ class Report(models.Model):
         verbose_name="پیگیری‌کننده",
     )
     follow_up_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان پیگیری")
+    is_anonymous = models.BooleanField(default=False, verbose_name="ارسال ناشناس")
+    publish_as_post = models.BooleanField(
+        default=False,
+        verbose_name="انتشار به‌عنوان خبر در صفحه اصلی",
+        help_text="با فعال بودن این گزینه، گزارش تاییدشده به‌عنوان خبر در صفحه اصلی منتشر می‌شود.",
+    )
+    published_post = models.OneToOneField(
+        "news.Post",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="source_report",
+        verbose_name="خبر منتشرشده",
+    )
 
     objects = ReportQuerySet.as_manager()
 
@@ -159,9 +173,19 @@ class Report(models.Model):
         return reverse("interactive:report_detail", kwargs={"pk": self.pk, "slug": slug})
 
     @property
-    def author_name(self):
+    def real_author_name(self):
         name = f"{self.author.first_name or ''} {self.author.last_name or ''}".strip()
         return name or self.author.get_username()
+
+    @property
+    def author_name(self):
+        if self.is_anonymous:
+            return "ناشناس"
+        return self.real_author_name
+
+    @property
+    def story_card(self):
+        return "partials/_report_story_card.html"
 
     @property
     def is_approved(self):
@@ -235,6 +259,20 @@ class Comment(models.Model):
         value = timezone.localtime(self.created_at) if timezone.is_aware(self.created_at) else self.created_at
         text = datetime2jalali(value).strftime("%Y/%m/%d %H:%M")
         return text.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+    @property
+    def archived_at_jalali(self):
+        if not self.archived_at:
+            return ""
+        return _format_jalali(self.archived_at)
+
+
+def _format_jalali(value):
+    from jalali_date_new.utils import datetime2jalali
+
+    local_value = timezone.localtime(value) if timezone.is_aware(value) else value
+    text = datetime2jalali(local_value).strftime("%Y/%m/%d")
+    return text.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
 
 
 class Reaction(models.Model):
