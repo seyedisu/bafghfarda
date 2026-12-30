@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}خروج انجام شد{% endblock %}
+{% block header_route %}{% endblock %}
+{% block header_account %}{% endblock %}
+{% block header_account_mobile %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view account-page account-page-narrow w-full">
+  <div class="auth-card rounded-2xl account-logged-out">
+    <div class="account-logged-out-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+    </div>
+    <span class="auth-eyebrow">حساب کاربری بافق‌فردا</span>
+    <h1 class="auth-title">از حساب خود خارج شدید</h1>
+    <p class="auth-hint">برای ثبت نظر، ریکشن یا ارسال گزارش دوباره وارد حساب خود شوید.</p>
+    <div class="account-logout-actions">
+      <a href="{% url 'accounts:auth' %}" class="auth-submit account-link-btn">ورود دوباره به حساب</a>
+      <a href="{% url 'home:home' %}" class="account-outline-btn">بازگشت به صفحه اصلی</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

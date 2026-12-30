@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}حساب مسدود شده{% endblock %}
+{% block route_title %}<span class="nav-link">حساب مسدود شده</span>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view account-page w-full">
+  <div class="account-head">
+    <span class="auth-eyebrow">بافق‌فردا</span>
+    <h1 class="auth-title">این اکانت مسدود شده. با پشتیبانی تماس بگیرید</h1>
+  </div>
+  <div class="account-card">
+    <p class="account-danger-text">دسترسی این حساب به بافق‌فردا مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.</p>
+    <div class="account-card-actions">
+      <a href="{% url 'home:home' %}" class="interactive-cta account-action-btn">بازگشت به صفحه اصلی</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

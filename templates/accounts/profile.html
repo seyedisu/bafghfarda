@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}حساب کاربری{% endblock %}
+{% block route_title %}<a href="{% url 'accounts:profile' %}" class="nav-link">حساب کاربری</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view account-page w-full">
+  <div class="account-head">
+    <span class="auth-eyebrow">حساب کاربری بافق‌فردا</span>
+    <h1 class="auth-title">اطلاعات حساب من</h1>
+  </div>
+
+  {% if messages %}
+    <div class="auth-messages">
+      {% for message in messages %}<p class="auth-message">{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+
+  <div class="account-grid">
+    <section class="account-card">
+      <h2 class="account-card-title">مشخصات</h2>
+      <dl class="account-info">
+        <div>
+          <dt>نام و نام خانوادگی</dt>
+          <dd>{{ user.first_name }} {{ user.last_name }}</dd>
+        </div>
+        <div>
+          <dt>شماره تلفن</dt>
+          <dd class="auth-phone">{{ user.username }}</dd>
+        </div>
+        <div>
+          <dt>تاریخ عضویت</dt>
+          <dd>{{ joined_at }}</dd>
+        </div>
+        <div>
+          <dt>نقش</dt>
+          <dd>{% if user.is_superuser %}مدیر ارشد{% elif user.is_staff %}کاربر پنل مدیریت{% else %}کاربر بافق‌فردا{% endif %}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-card-title">فعالیت من</h2>
+      <div class="account-stats">
+        <div class="account-stat">
+          <strong>{{ reports_count }}</strong>
+          <span>گزارش ارسالی</span>
+        </div>
+        <div class="account-stat">
+          <strong>{{ approved_reports_count }}</strong>
+          <span>گزارش تاییدشده</span>
+        </div>
+        <div class="account-stat">
+          <strong>{{ pending_reports_count }}</strong>
+          <span>در انتظار تایید</span>
+        </div>
+        <div class="account-stat">
+          <strong>{{ comments_count }}</strong>
+          <span>نظر ثبت‌شده</span>
+        </div>
+      </div>
+      <div class="account-card-actions">
+        <a href="{% url 'interactive:report_create' %}" class="interactive-cta account-action-btn">ارسال گزارش جدید</a>
+        <a href="{% url 'interactive:my_reports' %}" class="account-outline-btn">گزارش‌های من</a>
+        <a href="{% url 'interactive:my_comments' %}" class="account-outline-btn">کامنت‌های من</a>
+        <a href="{% url 'interactive:list' %}" class="account-outline-btn">بافق‌فردا تعاملی</a>
+        {% if can_access_moderation %}
+          <a href="{% url 'interactive:moderation' %}" class="account-outline-btn">مدیریت داخل سایت</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-card-title">گروه‌های مدیریتی</h2>
+      <p class="account-danger-text">می‌توانید عضو گروه‌های مدیریتی زیر شوید یا از آن‌ها خارج شوید.</p>
+      <div class="grid gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong class="block">مدیر کامنت‌ها</strong>
+            <span class="text-xs text-[var(--muted)]">{% if is_comment_moderator %}عضو این گروه هستید.{% else %}عضو این گروه نیستید.{% endif %}</span>
+          </div>
+          <form method="post" action="{% url 'accounts:profile' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_group">
+            <input type="hidden" name="group" value="{{ comment_group_name }}">
+            <button type="submit" class="{% if is_comment_moderator %}account-danger-btn{% else %}account-outline-btn{% endif %}">{% if is_comment_moderator %}خروج از گروه{% else %}عضویت در گروه{% endif %}</button>
+          </form>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong class="block">مدیر گزارش‌ها</strong>
+            <span class="text-xs text-[var(--muted)]">{% if is_report_moderator %}عضو این گروه هستید.{% else %}عضو این گروه نیستید.{% endif %}</span>
+          </div>
+          <form method="post" action="{% url 'accounts:profile' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_group">
+            <input type="hidden" name="group" value="{{ report_group_name }}">
+            <button type="submit" class="{% if is_report_moderator %}account-danger-btn{% else %}account-outline-btn{% endif %}">{% if is_report_moderator %}خروج از گروه{% else %}عضویت در گروه{% endif %}</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-card-title">ویرایش نام و نام خانوادگی</h2>
+      <form method="post" action="{% url 'accounts:profile' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_name">
+        <label for="profile-first-name" class="auth-label">نام</label>
+        <input id="profile-first-name" name="first_name" type="text" maxlength="150" class="auth-input" value="{{ user.first_name }}" required>
+        <label for="profile-last-name" class="auth-label">نام خانوادگی</label>
+        <input id="profile-last-name" name="last_name" type="text" maxlength="150" class="auth-input" value="{{ user.last_name }}" required>
+        <button type="submit" class="auth-submit">ذخیره اطلاعات</button>
+      </form>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-card-title">تغییر رمز عبور</h2>
+      <form method="post" action="{% url 'accounts:profile' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_password">
+        <label for="profile-current-password" class="auth-label">رمز عبور فعلی</label>
+        <input id="profile-current-password" name="current_password" type="password" autocomplete="current-password" class="auth-input" required>
+        <label for="profile-new-password" class="auth-label">رمز عبور جدید</label>
+        <input id="profile-new-password" name="password1" type="password" autocomplete="new-password" class="auth-input" required>
+        <label for="profile-repeat-password" class="auth-label">تکرار رمز عبور جدید</label>
+        <input id="profile-repeat-password" name="password2" type="password" autocomplete="new-password" class="auth-input" required>
+        <p class="auth-note">حداقل ۸ کاراکتر، شامل حروف انگلیسی و عدد. کاراکترهای خاص مثل ! @ * مجاز است.</p>
+        <button type="submit" class="auth-submit">تغییر رمز عبور</button>
+      </form>
+    </section>
+
+    <section class="account-card account-card-danger">
+      <h2 class="account-card-title">خروج از حساب</h2>
+      <p class="account-danger-text">با خروج از حساب، تا ورود دوباره با شماره تلفن و رمز عبور نمی‌توانید گزارش، نظر یا ریکشن ثبت کنید.</p>
+      <form method="post" action="{% url 'accounts:profile' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="logout">
+        <button type="submit" class="account-danger-btn">خروج از حساب کاربری</button>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

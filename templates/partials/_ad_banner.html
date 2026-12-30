@@ -1,0 +1,13 @@
+{% if ad %}
+<div class="ad-slot{% if inline %} ad-slot-inline{% endif %}{% if modifier %} {{ modifier }}{% endif %}">
+  <span class="ad-slot-label">تبلیغات</span>
+  <div class="ad-banner">
+    {% if ad.link %}<a href="{{ ad.link }}" target="_blank" rel="noopener noreferrer sponsored" aria-label="{{ ad.title }}">{% endif %}
+    <picture>
+      {% if ad.mobile_image %}<source media="(max-width: 819px)" srcset="{{ ad.mobile_image.url }}">{% endif %}
+      <img src="{% if ad.desktop_image %}{{ ad.desktop_image.url }}{% else %}{{ ad.mobile_image.url }}{% endif %}" alt="{{ ad.title }}" loading="lazy">
+    </picture>
+    {% if ad.link %}</a>{% endif %}
+  </div>
+</div>
+{% endif %}

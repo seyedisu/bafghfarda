@@ -1,0 +1,194 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#d96620">
+  {% block meta %}{% endblock meta %}
+  {% block link %}{% endblock link %}
+
+  <title>بافق‌فردا | {% block title %}{% endblock %}</title>
+  
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'logo/faveicon.png' %}">
+
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tailwind.build.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=5">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header>
+    <div class="topline carpet-grid">
+      <div class="w-full max-w-[100rem] mx-auto px-4 py-2 flex items-center justify-between gap-4 text-xs">
+        <div class="topline-right">
+          <a href="{% url "home:home" %}">
+            <img src="{% static "logo/logo-152.png" %}" alt="" class="topline-icon" onerror="this.style.display='none'">
+          </a>
+          <div class="topline-search" id="header-search">
+            <form action="{% url 'search' %}" method="get" role="search" class="search-expand-form">
+              <button type="submit" id="search-toggle" class="search-icon-btn" aria-expanded="false" aria-controls="site-search" aria-label="باز کردن جست‌وجو">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+              </button>
+              <label for="site-search" class="sr-only">search</label>
+              <input id="site-search" name="q" type="search" placeholder="جست‌وجو" autocomplete="off">
+            </form>
+          </div>
+        </div>
+        <span id="persian-date"></span>
+      </div>
+    </div>
+
+    <div class="site-header">
+      <div class="w-full max-w-[100rem] mx-auto px-4 py-4 flex items-center justify-between gap-3">
+        <a href="{% url 'home:home' %}" class="flex items-center gap-3 no-underline shrink-0" aria-label="بازگشت به صفحه اصلی بافق‌فردا">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>
+            <strong class="block font-extrabold text-[28px]">بافق‌فردا</strong>
+            <small class="opacity-70 text-xs">صدای مردم، روایت فردا</small>
+          </span>
+        </a>
+        <div class="flex items-center gap-2">
+          {% block header_route %}
+          <div class="hidden lg:block text-left">
+            <span class="block text-xs text-[var(--muted)]">شما اینجا هستید</span>
+            <strong class="block text-sm">{% block route_title %}{% endblock %}</strong>
+          </div>
+          {% endblock %}
+          {% block header_account %}{% endblock %}
+          <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:auth' %}{% endif %}" id="header-profile-link" class="header-profile-btn{% if user.is_authenticated %} is-logged-in{% endif %}" aria-label="{% if user.is_authenticated %}حساب کاربری{% else %}ورود و ثبت‌نام{% endif %}" title="{% if user.is_authenticated %}حساب کاربری{% else %}ورود و ثبت‌نام{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {% if user.is_authenticated %}<span class="header-profile-dot" aria-hidden="true"></span>{% endif %}
+          </a>
+          <button id="theme-toggle" type="button" class="w-10 h-10 rounded-xl border border-[var(--border)] grid place-items-center hover:border-[var(--orange)]" aria-label="فعال‌کردن حالت تاریک" aria-pressed="false" title="فعال‌کردن حالت تاریک">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          </button>
+          <button id="menu-toggle" type="button" class="lg:hidden w-10 h-10 rounded-xl border border-[var(--border)] grid place-items-center hover:border-[var(--orange)]" aria-expanded="false" aria-controls="mobile-menu" aria-label="باز کردن منو">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="mobile-menu lg:hidden border-t border-[var(--border)] rounded-lg">
+        <div class="p-4 space-y-3">
+          <form action="{% url 'search' %}" method="get" role="search">
+            <label for="mobile-search" class="sr-only">search</label>
+            <div class="search-box rounded-xl px-3 py-2 flex items-center gap-2">
+              <input id="mobile-search" name="q" class="outline-none w-full text-sm rounded-2xl bg-[var(--card)] border border-[var(--border)]" style="padding: 4.5px 5px 4px 5px; " type="search" placeholder="جست‌وجو">
+              <button type="submit" class="p-1 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+              </div>
+          </form>
+          {% block header_account_mobile %}{% endblock %}
+          <nav class="grid grid-cols-2 gap-2" aria-label="منوی موبایل">
+            <a href="{% url 'home:home' %}" class="nav-link">صفحه اصلی</a>
+            <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>
+            <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>
+            {% for c in categories %}
+              <a href="{{ c.get_absolute_url }}" class="nav-link">{{ c.name }}</a>
+            {% endfor %}
+            <a href="{% url 'home:about' %}" class="nav-link">درباره ما</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navstrip category-nav hidden lg:block overflow-x-auto scroll-x smart-scroll" aria-label="دسته‌بندی اخبار">
+      <div class="w-full max-w-[100rem] mx-auto px-4 py-3 flex items-center gap-5 min-w-max">
+        <a href="{% url 'home:home' %}" class="nav-link">صفحة اصلی</a>
+        <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>
+        <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>
+        {% for c in categories %}
+              <a href="{{ c.get_absolute_url }}" class="nav-link">{{ c.name }}</a>
+            {% endfor %}
+            <a href="{% url 'home:about' %}" class="nav-link">درباره ما</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell w-full">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer carpet-grid border-t border-slate-700 site-footer">
+    <div class="w-full max-w-[100rem] mx-auto px-4 py-10 grid md:grid-cols-3 gap-8">
+      <section>
+        <h2 class="m-0 font-extrabold text-xl text-white">بافق‌فردا</h2>
+        <p class="text-sm leading-7 mt-3 text-slate-300">رسانه خبری-تحلیلی مستقل</p>
+      </section>
+      <section>
+        <h2 class="text-base font-bold m-0 mb-3 text-white">دسترسی سریع</h2>
+        <nav class="grid gap-2 text-sm">
+          <a href="/">صفحه اصلی اخبار</a>
+          <a href="/categories/">دسته‌بندی‌ها</a>
+          <a href="/tags/">برچسب‌ها</a>
+          <a href="/about">درباره ما</a>
+          <a href="/news/feed">RSS</a>
+        </nav>
+      </section>
+    </div>
+    <div class="border-t border-slate-700">
+      <div class="w-full max-w-[100rem] mx-auto px-4 py-4 text-xs text-slate-400 flex flex-col items-center">
+        <span><a href="https://seyedisu.ir">طراحی و اجرا: seyedisu.ir</a></span>
+        <span class="mt-2 mb-6"><a href="/">© بافق‌فردا · <span id="now-year">۱۴۰۵</span>-۱۳۹۰</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-nav" aria-label="ناوبری موبایل">
+    <a href="{% url 'interactive:list' %}" data-tab="interactive" class="mobile-bottom-link{% if '/interactive' in request.path %} is-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>
+      <span>بافق‌فردا تعاملی</span>
+    </a>
+    <a href="{% url 'home:home' %}" data-tab="home" class="mobile-bottom-link{% if request.path == '/' %} is-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+      <span>صفحه اصلی</span>
+    </a>
+    <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:auth' %}{% endif %}" data-tab="profile" class="mobile-bottom-link{% if '/account' in request.path %} is-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>پروفایل</span>
+    </a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="install-banner" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 sm:left-auto max-w-sm mx-auto sm:mx-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-xl p-3 sm:p-4 hidden items-center justify-between gap-3 z-[2000]" dir="rtl">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+      <img src="{% static "logo/logo-1280.png" %}" alt="" class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex-shrink-0">
+      <div class="min-w-0">
+        <strong class="block text-sm truncate">نصب برنامه بافق‌فردا</strong>
+        <p class="m-0 text-xs text-gray-500 truncate">دسترسی سریع‌تر به اخبار</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <button id="install-btn" type="button" class="bg-[var(--orange)] text-white border-0 rounded-lg px-3 py-2 text-xs font-bold whitespace-nowrap">
+        نصب
+      </button>
+      <button id="dismiss-btn" type="button" aria-label="بستن" class="bg-transparent border-0 text-gray-400 text-base px-1.5 py-1 leading-none">✕</button>
+    </div>
+  </div>
+
+  <div id="connectivity-banner" class="fixed top-0 inset-x-0 z-[3000] -translate-y-full transition-transform duration-500 ease-out" dir="rtl">
+    <div id="connectivity-banner-box" class="max-w-md mx-auto mt-3 mx-3 sm:mx-auto rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3 text-white bg-red-500">
+      <span id="connectivity-icon" class="flex-shrink-0 w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg"></span>
+      <div class="flex-1 min-w-0">
+        <strong id="connectivity-title" class="block text-sm"></strong>
+        <span id="connectivity-subtitle" class="block text-xs text-white/80"></span>
+      </div>
+      <button id="connectivity-close" type="button" aria-label="بستن" class="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 transition flex items-center justify-center text-xl leading-none">
+        ×
+      </button>
+    </div>
+  </div>
+
+  <script src="{% static 'js/base.js' %}?v=3"></script>
+  <script src="{% static 'js/pwa.js' %}"></script>
+  <script src="{% static 'js/page-slide.js' %}?v=2"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

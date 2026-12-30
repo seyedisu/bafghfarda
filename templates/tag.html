@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ tag.name }}{% endblock %}
+{% block route_title %}<a href="{{ tag.get_absolute_url }}" class="nav-link"># {{ tag.name }}</a> ⤍ <a href="{% url "tag:list" %}" class="nav-link">برچسب‌ها</a> ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/tag.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/tag.js' %}"></script>{% endblock %}
+
+
+{% block content %}
+<section class="view w-full max-w-[100rem] mx-auto px-4 py-9">
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)]">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">برچسب</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3"># {{ tag.name }}</h1>
+  </div>
+
+  <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mt-7">
+    {% for post in page_obj %}
+        {% include post.story_card with post=post %}
+    {% endfor %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
+</section>
+{% endblock %}

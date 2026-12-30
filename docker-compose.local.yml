@@ -1,0 +1,92 @@
+# این فایل فقط برای اجرای پروژه روی کامپیوتر شخصی است.
+# روی سرور استفاده نمی‌شود و در deploy هم به سرور فرستاده نمی‌شود.
+# تفاوت‌ها با نسخه سرور:
+#   - دیتابیس محلی و رمز محلی
+#   - بدون certbot و بدون SSL (فقط HTTP روی پورت 8080)
+#   - DEBUG=True برای دیدن خطاها
+
+services:
+  redis:
+    image: redis
+    container_name: local_redis
+    command: redis-server --save 60 1 --loglevel warning
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: local_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bafghefarda}
+      POSTGRES_USER: ${POSTGRES_USER:-bafghefarda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - local_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build: .
+    container_name: local_backend
+    command: sh /app/entrypoint.sh
+    volumes:
+      - .:/app
+    expose:
+      - 8000
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      DEBUG: "True"
+      ALLOWED_HOST: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      POSTGRES_DB: ${POSTGRES_DB:-bafghefarda}
+      POSTGRES_USER: ${POSTGRES_USER:-bafghefarda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: local_worker
+    command: celery -A core worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bafghefarda}
+      POSTGRES_USER: ${POSTGRES_USER:-bafghefarda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  beat:
+    build: .
+    container_name: local_beat
+    command: celery -A core beat --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bafghefarda}
+      POSTGRES_USER: ${POSTGRES_USER:-bafghefarda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  nginx:
+    image: nginx
+    container_name: local_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.local.conf:/etc/nginx/conf.d/default.conf
+      - ./static:/home/app/static
+      - ./media:/home/app/media
+      - ./robots.txt:/home/app/robots.txt
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  local_postgres_data:

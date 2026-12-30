@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}بافق فردا | آرشیو{% endblock %}
+{% block route_title %}آرشیو{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/archive_index.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/archive_index.js' %}"></script>{% endblock %}
+
+{# Expected context: month_groups -> iterable of {label, slug, count} #}
+
+{% block content %}
+<section class="view w-full max-w-[100rem] mx-auto px-4 py-9">
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)]">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">آرشیو ماه به ماه · محتوای نمونه</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3">آرشیو اخبار</h1>
+    <p class="text-[var(--muted)] leading-8 max-w-3xl">برای مرور اخباری هر ماه، روی همان ماه کلیک کنید.</p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mt-7">
+    {% for m in month_groups %}
+      <a href="{% url 'archive_month' m.slug %}" class="story-card archive-month-card rounded-2xl p-5">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-lg font-extrabold m-0">{{ m.label }}</h3>
+          <span class="tag-pill">{{ m.count }} خبر</span>
+        </div>
+        <p class="text-sm text-[var(--muted)] mt-2 mb-0">مشاهده اخباری منتشرشده در {{ m.label }}</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}آفلاین هستید!📡{% endblock %}
+{% block route_title %}آفلاین!{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/offline.css' %}">{% endblock %}
+
+{# Expected context: post (with .title .summary .date .time .author .views .body
+   .category.slug .category.name .tags -> iterable of {name, slug}) #}
+
+{% block content %}
+  <div class="flex flex-1 items-center justify-center px-6 text-center mt-32">
+    <div class="flex flex-col items-center">
+      <div class="text-5xl mb-4">📡</div>
+      <h1 class="text-2xl font-extrabold text-red-500 mb-2">اتصال اینترنت ندارید</h1>
+      <p class="text-gray-500 text-sm leading-7 max-w-sm mb-1">
+        این صفحه قبلاً بازدید نشده و امکان نمایشش بدون اینترنت وجود نداره.
+      </p>
+      <p class="text-gray-500 text-sm leading-7 max-w-sm">
+        وقتی دوباره آنلاین شدید، این صفحه به‌طور خودکار بارگذاری می‌شه.
+      </p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/offline.js' %}"></script>{% endblock %}

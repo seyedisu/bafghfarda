@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}درباره ما{% endblock %}
+{% block route_title %}<a href="{% url "home:about" %}" class="nav-link">درباره ما</a> ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/about.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/about.js' %}"></script>{% endblock %}
+{% block link %}
+  <meta name="description" content="BafghFarda is a news website for Bafq city in Yazd/Iran">
+{% endblock link %}
+
+{% block content %}
+<section class="view w-full max-w-4xl mx-auto px-4 py-9">
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)]">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">درباره ما</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3">درباره بافق‌فردا</h1>
+    <p class="text-[var(--muted)] leading-8">«بافق‌فردا» رسانه خبری-تحلیلی و مستقل با نگاه انتقادی و مردمی که از سال 1390 برای پوشش اخبار و رویدادهای شهرستان شروع به کار نموده است.</p>
+  </div>
+
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)] mt-6">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">ارتباط با ما</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3">ارتباط با بافق‌فردا</h1>
+    <div class="grid sm:grid-cols-4 gap-5 mt-7">
+      <a href="https://eitaa.com/bafghefarda" target="_blank" class="story-card rounded-2xl p-5 flex items-center justify-center">     
+        <h2 class="text-lg font-extrabold m-0">کانال ایتا</h2>
+      </a>
+      <a href="https://eitaa.com/bafq_farda" target="_blank" class="story-card rounded-2xl p-5 flex items-center justify-center">     
+        <h2 class="text-lg font-extrabold m-0">ارتباط در ایتا</h2>
+      </a>
+      <a href="https://eitaa.com/admin_tablighat_eitaa1" target="_blank" class="story-card rounded-2xl p-5 flex items-center justify-center">     
+        <h2 class="text-lg font-extrabold m-0">رزور تبلیغات</h2>
+      </a>
+      <a href="https://seyedisu.ir" target="_blank" class="story-card rounded-2xl p-5 flex items-center justify-center">     
+        <h2 class="text-lg font-extrabold m-0">طراحی سایت</h2>
+      </a>
+    </div>
+  </div>
+
+  {% comment "" %}<div class="grid sm:grid-cols-2 gap-5 mt-7">
+    <div class="story-card rounded-2xl p-5">
+      <h2 class="text-lg font-extrabold m-0">رسالت نمونه</h2>
+      <p class="text-sm text-[var(--muted)] leading-7 mt-2 mb-0">روایت‌گری محلی، شفاف و مبتنی بر گفت‌وگو با مردم بافق و استان یزد؛ در قالبی نمایشی برای این تجربه.</p>
+    </div>
+    <div class="story-card rounded-2xl p-5">
+      <h2 class="text-lg font-extrabold m-0">تحریریه نمونه</h2>
+      <p class="text-sm text-[var(--muted)] leading-7 mt-2 mb-0">گروهی فرضی از خبرنگاران و ویراستاران که محتوای این سایت را برای نمایش ساختار تولید کرده‌اند.</p>
+    </div>
+    <div class="story-card rounded-2xl p-5">
+      <h2 class="text-lg font-extrabold m-0">ارتباط با ما</h2>
+      <p class="text-sm text-[var(--muted)] leading-7 mt-2 mb-0">این بخش نیز نمونه است؛ در نسخه واقعی، راه‌های تماس رسمی رسانه در اینجا نمایش داده می‌شود.</p>
+    </div>
+    <div class="story-card rounded-2xl p-5">
+      <h2 class="text-lg font-extrabold m-0">آرشیو و پیگیری</h2>
+      <p class="text-sm text-[var(--muted)] leading-7 mt-2 mb-0">برای مرور اخباری پیشین می‌توانید از <a href="{% url 'archive_index' %}" class="text-[var(--orange)] font-bold">آرشیو ماه به ماه</a> استفاده کنید.</p>
+    </div>{% endcomment %}
+  </div>
+</section>
+{% endblock %}

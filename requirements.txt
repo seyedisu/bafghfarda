@@ -1,0 +1,10 @@
+Django
+django-cleanup
+Django-jalali-date-new
+django-ckeditor-5
+celery
+django-celery-beat
+python-decouple
+redis
+gunicorn
+psycopg[binary]

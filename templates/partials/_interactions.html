@@ -1,0 +1,58 @@
+{% if interactions.enabled %}
+<section class="interactions" data-interactions data-kind="{{ interactions.kind }}" data-object-id="{{ interactions.object_id }}">
+  <div class="reaction-bar">
+    <span class="reaction-label">واکنش شما به این مطلب:</span>
+    <button type="button" class="reaction-btn{% if interactions.user_reaction == 1 %} is-active{% endif %}" data-reaction="1" aria-pressed="{% if interactions.user_reaction == 1 %}true{% else %}false{% endif %}">
+      <span class="reaction-emoji" aria-hidden="true">👍</span>
+      <span class="reaction-count" data-like-count>{{ interactions.likes }}</span>
+    </button>
+    <button type="button" class="reaction-btn{% if interactions.user_reaction == -1 %} is-active{% endif %}" data-reaction="-1" aria-pressed="{% if interactions.user_reaction == -1 %}true{% else %}false{% endif %}">
+      <span class="reaction-emoji" aria-hidden="true">👎</span>
+      <span class="reaction-count" data-dislike-count>{{ interactions.dislikes }}</span>
+    </button>
+  </div>
+
+  <div class="comments-section">
+    <h2 class="comments-title">نظرات (<span data-comments-count>{{ interactions.comments_count }}</span>)</h2>
+    <div class="comments-list" data-comments-list>
+      {% for comment in interactions.comments %}
+        {% include "partials/_comment_item.html" with moderator=interactions.is_moderator %}
+      {% empty %}
+        <p class="comments-empty" data-comments-empty>هنوز نظری ثبت نشده است. اولین نفر باشید!</p>
+      {% endfor %}
+    </div>
+    {% if interactions.comments_page_obj.paginator.num_pages > 1 %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی نظرات">
+        {% if interactions.comments_page_obj.has_previous %}
+          <a href="?comments_page={{ interactions.comments_page_obj.previous_page_number }}" data-comments-page="{{ interactions.comments_page_obj.previous_page_number }}">‹ قبلی</a>
+        {% endif %}
+        <span>صفحه {{ interactions.comments_page_obj.number }} از {{ interactions.comments_page_obj.paginator.num_pages }}</span>
+        {% if interactions.comments_page_obj.has_next %}
+          <a href="?comments_page={{ interactions.comments_page_obj.next_page_number }}" data-comments-page="{{ interactions.comments_page_obj.next_page_number }}">بعدی ›</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <form class="comment-form" data-comment-form novalidate>
+        {% csrf_token %}
+        <label for="comment-body-{{ interactions.kind }}-{{ interactions.object_id }}" class="comment-label">نظر خود را بنویسید</label>
+        <textarea id="comment-body-{{ interactions.kind }}-{{ interactions.object_id }}" name="body" class="comment-input" maxlength="1000" rows="4" placeholder="نظر خود را درباره این مطلب بنویسید..." required></textarea>
+        <div class="comment-form-foot">
+          <span class="comment-error" data-comment-error role="alert"></span>
+          <button type="submit" class="comment-submit">ارسال نظر</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="comments-login">
+        برای ثبت نظر و ریکشن
+        <a href="{% url 'accounts:auth' %}?next={{ request.path|urlencode }}" class="comments-login-link">وارد حساب خود شوید</a>.
+      </p>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<section class="interactions interactions-disabled">
+  <p class="comments-login">بعد از تایید گزارش توسط مدیر، امکان ثبت ریکشن و نظر فعال می‌شود.</p>
+</section>
+{% endif %}

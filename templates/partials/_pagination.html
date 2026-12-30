@@ -1,0 +1,44 @@
+
+{% if page_obj.paginator.num_pages > 1 %}
+{% with current=page_obj.number last=page_obj.paginator.num_pages %}
+{% with window_start=current|add:"-2" window_end=current|add:"2" %}
+<nav class="pagination flex flex-wrap items-center justify-center gap-2 mt-8" aria-label="صفحه‌بندی خبرها">
+
+  {% if page_obj.has_previous %}
+    <a href="?{% if extra_qs %}{{ extra_qs }}&{% endif %}page={{ page_obj.previous_page_number }}"
+       class="pg-btn pg-edge" aria-label="صفحه قبل">‹ قبل</a>
+  {% else %}
+    <span class="pg-btn pg-edge disabled" aria-disabled="true">‹ قبل</span>
+  {% endif %}
+
+  {% for i in page_obj.paginator.page_range %}
+    {% if i == 1 %}
+      <a href="?{% if extra_qs %}{{ extra_qs }}&{% endif %}page={{ i }}"
+         class="pg-btn{% if i == current %} pg-active{% endif %}"
+         {% if i == current %}aria-current="page"{% endif %}>{{ i }}</a>
+      {% if window_start > 2 %}<span class="pg-ellipsis">…</span>{% endif %}
+
+    {% elif i == last %}
+      {% if window_end < last|add:"-1" %}<span class="pg-ellipsis">…</span>{% endif %}
+      <a href="?{% if extra_qs %}{{ extra_qs }}&{% endif %}page={{ i }}"
+         class="pg-btn{% if i == current %} pg-active{% endif %}"
+         {% if i == current %}aria-current="page"{% endif %}>{{ i }}</a>
+
+    {% elif i >= window_start and i <= window_end %}
+      <a href="?{% if extra_qs %}{{ extra_qs }}&{% endif %}page={{ i }}"
+         class="pg-btn{% if i == current %} pg-active{% endif %}"
+         {% if i == current %}aria-current="page"{% endif %}>{{ i }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a href="?{% if extra_qs %}{{ extra_qs }}&{% endif %}page={{ page_obj.next_page_number }}"
+       class="pg-btn pg-edge" aria-label="صفحه بعد">بعد ›</a>
+  {% else %}
+    <span class="pg-btn pg-edge disabled" aria-disabled="true">بعد ›</span>
+  {% endif %}
+
+</nav>
+{% endwith %}
+{% endwith %}
+{% endif %}

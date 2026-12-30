@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}بافق فردا | آرشیو · {{ month_label }}{% endblock %}
+{% block route_title %}آرشیو · {{ month_label }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/archive_month.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/archive_month.js' %}"></script>{% endblock %}
+
+{# Expected context:
+   month_label -> e.g. "شهریور ۱۴۰۵"
+   page_obj/paginator -> paginated Post queryset for this month
+#}
+
+{% block content %}
+<section class="view w-full max-w-[100rem] mx-auto px-4 py-9">
+  <a href="{% url 'archive_index' %}" class="inline-flex text-sm font-bold text-[var(--orange)] no-underline">← بازگشت به آرشیو</a>
+
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)] mt-4">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">آرشیو ماه به ماه · محتوای نمونه</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3">{{ month_label }}</h1>
+    <p class="text-[var(--muted)] leading-8 max-w-3xl">{{ paginator.count }} خبر نمونه در این ماه منتشر شده است.</p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mt-7">
+    {% for post in page_obj %}
+      {% include "partials/_story_card.html" with post=post %}
+    {% endfor %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
+</section>
+{% endblock %}

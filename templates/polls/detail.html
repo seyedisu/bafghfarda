@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ poll.question }}{% endblock %}
+{% block route_title %}<a href="{{ poll.get_absolute_url }}" class="nav-link">{{ poll.question|truncatewords:10 }}</a> ⤍ <a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>{% endblock %}
+{% if poll.meta_description %}
+  {% block link %}<meta name="description" content="{{ poll.meta_description }}">{% endblock link %}
+{% endif %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
+  <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=5">
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'js/news_detail.js' %}?v=3"></script>
+  <script src="{% static 'js/interactions.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<article class="view w-full max-w-4xl mx-auto px-4 py-8">
+  <a href="{% url 'polls:list' %}" class="inline-flex text-sm font-bold text-[var(--orange)] no-underline">← همه نظرسنجی‌ها</a>
+
+  <h1 class="text-3xl md:text-4xl font-extrabold leading-[1.8] mt-4 mb-4">{{ poll.question }}</h1>
+  {% if poll.summary %}
+    <p class="text-lg leading-9 text-[var(--muted)] border-r-4 border-r-[var(--orange)] pr-4">{{ poll.summary }}</p>
+  {% elif poll.description %}
+    <p class="text-lg leading-9 text-[var(--muted)] border-r-4 border-r-[var(--orange)] pr-4">{{ poll.description }}</p>
+  {% endif %}
+
+  <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
+    <span id="post-date" data-date="{{ poll.start_at|date:'Y/m/d H:i' }}"></span>
+    <span>بازدید: {{ poll.views }}</span>
+    <span>نظرسنجی</span>
+    {% if poll.is_ended %}
+      <span>پایان یافته</span>
+    {% elif poll.end_at %}
+      <span>پایان: {{ poll.end_at|date:'Y/m/d' }}</span>
+    {% endif %}
+  </div>
+
+  {% if poll.image %}
+    <div class="hero rounded-lg mt-2">
+      <img class="hero-photo" src="{{ poll.image.url }}" alt="{% firstof poll.image_alt poll.question %}" loading="lazy" onerror="this.style.display='none'">
+      <div class="hero-overlay"></div>
+    </div>
+  {% endif %}
+
+  <div class="mt-6">
+    {% if messages %}
+      {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
+    {% endif %}
+    {% include "partials/_poll_card.html" with poll=poll hide_question=True %}
+  </div>
+
+  {% if poll.content %}
+    <div class="mt-7 space-y-5 text-[1.03rem] leading-9 post-content">
+      {{ poll.content|safe }}
+    </div>
+  {% endif %}
+
+  {% include "partials/_interactions.html" %}
+
+  <div class="flex flex-wrap gap-3 mt-7">
+    <button id="share-button" type="button"
+            data-title="{{ poll.question }}" data-text="{% firstof poll.summary poll.description '' %}"
+            class="rounded-xl bg-[var(--orange)] text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-500/30 active:scale-95">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 3.9M15.4 6.6 8.6 10.5"/></svg>اشتراک‌گذاری
+    </button>
+    <a href="{% url 'polls:list' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">همه نظرسنجی‌ها</a>
+    <a href="{% url 'home:home' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">صفحه اصلی</a>
+  </div>
+</article>
+{% endblock %}

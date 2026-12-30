@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+
+{% block title %}داشبورد | {{ site_title }}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/dashboard.css" %}">{% endblock %}
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="admin-hero">
+  <div class="admin-hero-text">
+    <span class="admin-eyebrow">پنل مدیریت بافق‌فردا</span>
+    <h1>سلام، {{ user.get_short_name|default:user.get_username }} 👋</h1>
+    <p>امروز چه خبری داریم؟</p>
+  </div>
+  {% if site_url %}
+    <a href="{{ site_url }}" class="admin-hero-link" target="_blank" rel="noopener">مشاهده سایت ↗</a>
+  {% endif %}
+</div>
+
+<div id="content-main">
+  <h2 class="admin-section-title">بخش‌ها</h2>
+  <div class="admin-cards">
+    {% for app in app_list %}
+      <section class="admin-card module app-{{ app.app_label }}">
+        <header class="admin-card-head">
+          <h3><a href="{{ app.app_url }}">{{ app.name }}</a></h3>
+        </header>
+        <ul class="admin-model-list">
+          {% for model in app.models %}
+            <li class="model-{{ model.object_name|lower }}">
+              <div class="admin-model-info">
+                <span class="admin-model-icon" aria-hidden="true"></span>
+                {% if model.admin_url %}
+                  <a class="admin-model-name" href="{{ model.admin_url }}">{{ model.name }}</a>
+                {% else %}
+                  <span class="admin-model-name">{{ model.name }}</span>
+                {% endif %}
+              </div>
+              <div class="admin-model-actions">
+                {% if model.add_url %}<a href="{{ model.add_url }}" class="admin-chip addlink">افزودن +</a>{% endif %}
+                {% if model.admin_url %}
+                  {% if model.view_only %}
+                    <a href="{{ model.admin_url }}" class="admin-chip viewlink">مشاهده</a>
+                  {% else %}
+                    <a href="{{ model.admin_url }}" class="admin-chip changelink">مدیریت</a>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% empty %}
+      <p class="admin-empty">شما دسترسی لازم برای مشاهده یا ویرایش چیزی را ندارید.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <div class="module admin-card" id="recent-actions-module">
+    <header class="admin-card-head"><h3>آخرین فعالیت‌ها</h3></header>
+    {% get_admin_log 10 as admin_log for_user user %}
+    {% if not admin_log %}
+      <p class="admin-empty">فعالیتی ثبت نشده است.</p>
+    {% else %}
+      <ul class="actionlist">
+        {% for entry in admin_log %}
+          <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              <span class="action-object">{{ entry.object_repr }}</span>
+            {% else %}
+              <a class="action-object" href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <span class="mini quiet">
+              {% if entry.is_addition %}افزودن{% elif entry.is_change %}ویرایش{% elif entry.is_deletion %}حذف{% endif %}
+              · {{ entry.action_time|date:"Y/m/d H:i" }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

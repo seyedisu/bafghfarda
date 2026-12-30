@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}مدیریت داخل سایت{% endblock %}
+{% block route_title %}<a href="{% url 'interactive:moderation' %}" class="nav-link">مدیریت داخل سایت</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=4">{% endblock %}
+
+{% block content %}
+<div class="view w-full max-w-5xl mx-auto px-4 py-8">
+  <p class="text-[var(--orange)] font-bold text-sm m-0">پنل مدیران</p>
+  <h1 class="text-2xl md:text-3xl font-extrabold mt-2 mb-6">مدیریت گزارش‌ها و کامنت‌ها</h1>
+  {% if messages %}
+    {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
+  {% endif %}
+
+  {% if can_moderate_reports %}
+  <section class="section-panel rounded-2xl p-5 mb-6">
+    <h2 class="text-lg font-extrabold m-0 mb-4">گزارش‌های در انتظار تایید</h2>
+    {% for report in pending_reports %}
+      <div class="moderation-row">
+        <div>
+          <a href="{{ report.get_absolute_url }}" class="font-bold text-[var(--orange)] no-underline">{{ report.title }}</a>
+          <span class="meta"> — {{ report.author_name }} — {{ report.created_at_jalali }}</span>
+          {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
+        </div>
+        <div class="moderation-actions">
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button type="submit" class="interactive-cta">تایید</button>
+          </form>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="reject">
+            <button type="submit" class="moderation-btn moderation-btn-warn">رد</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">گزارش در انتظاری وجود ندارد.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if can_moderate_comments %}
+  <section class="section-panel rounded-2xl p-5 mb-6">
+    <h2 class="text-lg font-extrabold m-0 mb-4">آخرین کامنت‌ها</h2>
+    {% for comment in active_comments %}
+      <div class="moderation-row">
+        <div>
+          <strong>{{ comment.author_name }}</strong>: {{ comment.body|truncatechars:120 }}
+          <span class="meta"> — روی {{ comment.target_title }}</span>
+        </div>
+        <form method="post" action="{% url 'interactive:comment_archive' comment.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'interactive:moderation' %}">
+          <button type="submit" class="moderation-btn moderation-btn-warn">آرشیو</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">کامنتی وجود ندارد.</p>
+    {% endfor %}
+  </section>
+
+  <section class="section-panel rounded-2xl p-5">
+    <h2 class="text-lg font-extrabold m-0 mb-4">کامنت‌های آرشیوی</h2>
+    {% for comment in archived_comments %}
+      <div class="moderation-row">
+        <div>
+          <strong>{{ comment.author_name }}</strong>: {{ comment.body|truncatechars:120 }}
+          <span class="meta"> — آرشیو: {{ comment.archived_at|date:"Y/m/d" }}</span>
+        </div>
+        <form method="post" action="{% url 'interactive:comment_restore' comment.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'interactive:moderation' %}">
+          <button type="submit" class="moderation-btn">بازگرداندن</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">کامنت آرشیوی وجود ندارد.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

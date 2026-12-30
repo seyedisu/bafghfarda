@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block route_title %}<a href="{{ post.get_absolute_url }}" class="nav-link">{{ post.title|truncatewords:10 }}</a> ⤍ <a href="{{ post.category.get_absolute_url }}" class="nav-link">{{ post.category.name }} ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
+  <link rel="stylesheet" href="{% static 'css/interactive.css' %}">
+{% endblock %}
+{% if post.meta_description %}
+  {% block link %}
+    <meta name="description" content="{{ post.meta_description }}">
+  {% endblock link %}
+{% endif %}
+
+{# Expected context: post (with .title .summary .date .time .author .views .body
+   .category.slug .category.name .tags -> iterable of {name, slug}) #}
+
+{% block content %}
+<article class="view w-full max-w-4xl mx-auto px-4 py-8">
+  <a href="{{ post.category.get_absolute_url }}" class="inline-flex text-sm font-bold text-[var(--orange)] no-underline">← {{ post.category.name }}</a>
+
+  <h1 class="text-3xl md:text-4xl font-extrabold leading-[1.8] mt-4 mb-4">{{ post.title }}</h1>
+  {% if post.summary %}
+    <p class="text-lg leading-9 text-[var(--muted)] border-r-4 border-r-[var(--orange)] pr-4">{{ post.summary }}</p>
+  {% endif %}
+
+  <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
+    <span id="post-date" data-date="{{ post.publish_date|date:'Y/m/d H:i' }}"></span>
+    <span>بازدید: {{ post.views }}</span>
+    <span>نویسنده: {{ post.author.first_name }} {{ post.author.last_name }}</span>
+  </div>
+
+  {% if post.image %}
+    <div class="hero rounded-lg mt-2">
+      <img class="hero-photo" src="{{ post.image.url }}" alt="{% firstof post.image_alt post.title %}" loading="lazy" onerror="this.style.display='none'">
+      <div class="hero-overlay"></div>
+    </div>
+  {% endif %}
+
+  <div class="mt-7 space-y-5 text-[1.03rem] leading-9 post-content">
+    {{ post.content|safe }}
+  </div>
+
+  {% include "partials/_ad_banner.html" with ad=article_ad inline=True %}
+
+  {% if post.tags.all %}
+    <section class="section-panel rounded-2xl p-5 mt-8">
+      <h2 class="text-base font-extrabold mt-0">برچسب‌های این مطلب</h2>
+      <div class="flex flex-wrap gap-2 mt-2">
+        {% for t in post.tags.all %}
+          <a href="{{ t.get_absolute_url }}" class="tag-pill"># {{ t.name }}</a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="flex flex-wrap gap-3 mt-7">
+    <button id="share-button" type="button"
+            data-title="{{ post.title }}" data-text="{{ post.summary }}"
+            class="rounded-xl bg-[var(--orange)] text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-500/30 active:scale-95">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 3.9M15.4 6.6 8.6 10.5"/></svg>اشتراک‌گذاری
+    </button>
+    <a href="{{ post.category.get_absolute_url }}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">دسته‌بندی {{ post.category.name }}</a>
+    <a href="{% url "home:home" %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">صفحه اصلی</a>
+  </div>
+
+  {% include "partials/_interactions.html" %}
+</article>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/news_detail.js' %}?v=3"></script>
+  <script src="{% static 'js/interactions.js' %}"></script>
+{% endblock %}

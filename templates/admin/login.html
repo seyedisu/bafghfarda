@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}ورود به پنل مدیریت | {{ site_title }}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{{ form.media }}{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="admin-login-wrap">
+  <div class="admin-login-card">
+    <div class="admin-login-brand">
+      <span class="admin-brand-mark" aria-hidden="true"></span>
+      <div class="admin-login-brand-text">
+        <strong>بافق‌فردا</strong>
+        <small>پنل مدیریت خبرگزاری</small>
+      </div>
+      {% include "admin/color_theme_toggle.html" %}
+    </div>
+
+    <h1>ورود به پنل مدیریت</h1>
+    <p class="admin-login-sub">نام کاربری و رمز عبور خود را وارد کنید.</p>
+
+    {% if form.errors and not form.non_field_errors %}
+      <p class="errornote">لطفاً خطاهای زیر را اصلاح کنید.</p>
+    {% endif %}
+    {% for error in form.non_field_errors %}
+      <p class="errornote">{{ error }}</p>
+    {% endfor %}
+    {% if user.is_authenticated %}
+      <p class="errornote">شما با نام {{ username }} وارد شده‌اید، اما دسترسی لازم را ندارید.</p>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+      <div class="form-row">
+        {{ form.username.errors }}
+        <label for="id_username">نام کاربری</label>
+        {{ form.username }}
+      </div>
+      <div class="form-row">
+        {{ form.password.errors }}
+        <label for="id_password">رمز عبور</label>
+        {{ form.password }}
+        <input type="hidden" name="next" value="{{ next }}">
+      </div>
+      {% url 'admin_password_reset' as password_reset_url %}
+      {% if password_reset_url %}
+        <div class="password-reset-link"><a href="{{ password_reset_url }}">رمز عبور خود را فراموش کرده‌اید؟</a></div>
+      {% endif %}
+      <div class="submit-row">
+        <button type="submit" class="admin-login-btn">ورود به پنل</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

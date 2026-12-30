@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Django local data and databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+keystore.properties
+secrets/
+
+# Backups, logs and runtime files
+backups/
+*.log
+celerybeat-schedule
+celerybeat-schedule.*
+*.pid
+
+# User uploads
+media/
+
+# Generated static files (collectstatic output)
+static/
+
+# Vendor static assets copied from packages during development
+staticfiles/admin/
+staticfiles/django_ckeditor_5/
+staticfiles/jalali_date_new/
+
+# Local tools and attachments
+.cloud-attachments/
+.freebuff/
+android-twa/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

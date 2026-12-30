@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}خروج از حساب{% endblock %}
+{% block route_title %}<a href="{% url 'accounts:profile' %}" class="nav-link">حساب کاربری</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view account-page account-page-narrow w-full">
+  <div class="auth-card rounded-2xl">
+    <span class="auth-eyebrow">خروج از حساب</span>
+    <h1 class="auth-title">می‌خواهید از حساب خود خارج شوید؟</h1>
+    <p class="auth-hint">شما با حساب <strong class="auth-phone">{{ user.username }}</strong> وارد شده‌اید. برای خروج، دکمه زیر را بزنید.</p>
+    <form method="post" action="{% url 'accounts:logout' %}" class="account-logout-confirm">
+      {% csrf_token %}
+      <button type="submit" class="account-danger-btn w-full">خروج از حساب کاربری</button>
+    </form>
+    <a href="{% url 'accounts:profile' %}" class="auth-link">بازگشت به اطلاعات حساب</a>
+  </div>
+</section>
+{% endblock %}

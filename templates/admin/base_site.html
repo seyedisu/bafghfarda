@@ -1,0 +1,98 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/fonts.css' %}">{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<link rel="icon" href="{% static 'logo/faveicon.png' %}">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}?v=15">
+{% endblock %}
+
+{% block responsive %}<meta name="viewport" content="width=device-width, initial-scale=1.0">{% endblock %}
+
+{% block branding %}
+<a id="site-name" href="{% url 'admin:index' %}">
+  <span class="admin-brand-mark" aria-hidden="true"></span>
+  <span class="admin-brand-text">
+    <strong>{{ site_header|default:_('Django administration') }}</strong>
+  </span>
+</a>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+<button type="button" class="admin-nav-toggle" id="admin-nav-toggle" aria-controls="nav-sidebar" aria-expanded="false" aria-label="باز کردن منو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="admin-nav-backdrop" id="admin-nav-backdrop" hidden></div>
+<div class="admin-footer">
+  <span>بافق‌فردا — طراحی و اجرا: <a href="https://seyedisu.ir" target="_blank" rel="noopener">seyedisu.ir</a></span>
+</div>
+<script>
+(function () {
+  var nav = document.getElementById('nav-sidebar');
+  var btn = document.getElementById('admin-nav-toggle');
+  var backdrop = document.getElementById('admin-nav-backdrop');
+  if (!nav || !btn || !backdrop) {
+    if (btn) btn.style.display = 'none';
+    return;
+  }
+  var closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'admin-nav-close';
+  closeBtn.setAttribute('aria-label', 'بستن منو');
+  closeBtn.textContent = 'بستن ×';
+  nav.insertBefore(closeBtn, nav.firstChild);
+
+  // انتقال ابزارهای کاربر از هدر به داخل منو
+  var tools = document.getElementById('user-tools');
+  if (tools) {
+    var userBox = document.createElement('div');
+    userBox.id = 'admin-nav-user';
+    var welcome = document.createElement('div');
+    welcome.className = 'admin-nav-welcome';
+    welcome.textContent = 'خوش آمدید، ';
+    var strong = tools.querySelector('strong');
+    if (strong) {
+      var name = document.createElement('strong');
+      name.textContent = strong.textContent;
+      welcome.appendChild(name);
+    }
+    userBox.appendChild(welcome);
+    tools.querySelectorAll(':scope > a').forEach(function (a) {
+      a.classList.add('admin-nav-user-link');
+      userBox.appendChild(a);
+    });
+    var logout = tools.querySelector('#logout-form');
+    if (logout) {
+      logout.classList.add('admin-nav-user-form');
+      userBox.appendChild(logout);
+    }
+    var theme = tools.querySelector('.theme-toggle');
+    if (theme) {
+      theme.classList.add('admin-nav-theme');
+      userBox.appendChild(theme);
+    }
+    tools.remove();
+    nav.insertBefore(userBox, closeBtn.nextSibling);
+  }
+
+  function setOpen(open) {
+    document.body.classList.toggle('admin-nav-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    backdrop.hidden = !open;
+    nav.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { setOpen(true); });
+  closeBtn.addEventListener('click', function () { setOpen(false); });
+  backdrop.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+})();
+</script>
+{% endblock %}

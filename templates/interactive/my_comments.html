@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}کامنت‌های من{% endblock %}
+{% block route_title %}<a href="{% url 'interactive:my_comments' %}" class="nav-link">کامنت‌های من</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=3">{% endblock %}
+
+{% block content %}
+<div class="view w-full max-w-4xl mx-auto px-4 py-8">
+  <div class="interactive-head flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-[var(--orange)] font-bold text-sm m-0">فعالیت من</p>
+      <h1 class="text-2xl md:text-3xl font-extrabold mt-2 mb-0">کامنت‌های من</h1>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="interactive-cta">حساب کاربری</a>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="my-comments-list">
+      {% for comment in page_obj %}
+        <article class="section-panel rounded-2xl comment-card">
+          <div class="comment-card-head">
+            <span class="meta">{{ comment.created_at_jalali }}</span>
+            {% if comment.archived_at %}<span class="report-status report-status-archived">آرشیو شده</span>{% endif %}
+          </div>
+          <p class="comment-card-body">{{ comment.body|linebreaksbr }}</p>
+          <p class="comment-card-target">
+            روی: {% if comment.target_url %}<a href="{{ comment.target_url }}">{{ comment.target_title }}</a>{% else %}{{ comment.target_title }}{% endif %}
+          </p>
+        </article>
+      {% endfor %}
+    </div>
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    <div class="section-panel rounded-2xl interactive-empty text-center">
+      <p class="m-0 text-[var(--muted)] leading-8">هنوز کامنتی ثبت نکرده‌اید.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}
+  {% if step == "phone" %}ورود و ثبت‌نام{% elif step == "password" %}ورود با رمز عبور{% elif step == "verify" %}کد تایید{% elif step == "register" %}تکمیل ثبت‌نام{% else %}تکمیل پروفایل{% endif %}
+{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/accounts.js' %}"></script>{% endblock %}
+{% block header_route %}{% endblock %}
+{% block header_account %}{% endblock %}
+{% block header_account_mobile %}{% endblock %}
+
+{% block content %}
+<section class="view auth-page w-full">
+  <div class="auth-card rounded-2xl">
+    <span class="auth-eyebrow">حساب کاربری بافق‌فردا</span>
+    <h1 class="auth-title">
+      {% if step == "phone" %}ورود یا ثبت‌نام
+      {% elif step == "password" %}ورود با رمز عبور
+      {% elif step == "verify" %}کد تایید را وارد کنید
+      {% elif step == "register" %}تکمیل ثبت‌نام
+      {% else %}تکمیل اطلاعات کاربری{% endif %}
+    </h1>
+
+    {% if messages %}
+      <div class="auth-messages">
+        {% for message in messages %}<p class="auth-message">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+
+    {% if step == "phone" %}
+      <p class="auth-hint">شماره تلفن خود را وارد کنید. اگر از قبل حساب دارید، با رمز عبور وارد می‌شوید. اگر حساب ندارید، کد تایید برای شما پیامک می‌شود.</p>
+      <form method="post" action="{% url 'accounts:auth' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="phone">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="phone" class="auth-label">شماره تلفن همراه</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" class="auth-input" placeholder="۰۹۱۲۱۲۳۴۵۶۷" value="{{ phone }}" required autofocus>
+        <button type="submit" class="auth-submit">ادامه</button>
+      </form>
+
+    {% elif step == "password" %}
+      <p class="auth-hint">برای شماره <strong class="auth-phone">{{ phone }}</strong> حساب دارید. رمز عبور خود را وارد کنید.</p>
+      <form method="post" action="{% url 'accounts:auth' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="password">
+        <input type="hidden" name="phone" value="{{ phone }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="password" class="auth-label">رمز عبور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" class="auth-input" required autofocus>
+        <button type="submit" class="auth-submit">ورود</button>
+      </form>
+      <a href="{% url 'accounts:auth' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="auth-link">تغییر شماره تلفن</a>
+
+    {% elif step == "verify" %}
+      <p class="auth-hint">کد تایید به شماره <strong class="auth-phone">{{ phone }}</strong> پیامک شد. این کد تا ۱۰ دقیقه معتبر است.</p>
+      <form method="post" action="{% url 'accounts:verify' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify">
+        <label for="code" class="auth-label">کد تایید</label>
+        <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="auth-input auth-code-input" placeholder="------" required autofocus>
+        <button type="submit" class="auth-submit">تایید کد</button>
+      </form>
+
+      <form method="post" action="{% url 'accounts:verify' %}" class="auth-resend" data-resend-form>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        <button type="submit" class="auth-link auth-resend-btn" data-resend-btn {% if resend_wait > 0 %}disabled{% endif %}
+                data-wait="{{ resend_wait }}">ارسال مجدد کد</button>
+        <span class="auth-resend-hint" data-resend-hint>{% if resend_wait > 0 %}تا {{ resend_wait }} ثانیه دیگر می‌توانید کد جدید بگیرید{% else %}می‌توانید کد جدید بگیرید{% endif %}</span>
+      </form>
+      <a href="{% url 'accounts:auth' %}" class="auth-link">تغییر شماره تلفن</a>
+
+    {% elif step == "register" %}
+      <p class="auth-hint">شماره <strong class="auth-phone">{{ phone }}</strong> تایید شد. برای تکمیل ثبت‌نام نام و نام خانوادگی خود را وارد کنید.</p>
+      <form method="post" action="{% url 'accounts:register' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <label for="first_name" class="auth-label">نام</label>
+        <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="150" class="auth-input" value="{{ data.first_name }}" required autofocus>
+        <label for="last_name" class="auth-label">نام خانوادگی</label>
+        <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="150" class="auth-input" value="{{ data.last_name }}" required>
+        <label for="password1" class="auth-label">رمز عبور</label>
+        <input id="password1" name="password1" type="password" autocomplete="new-password" class="auth-input" required>
+        <label for="password2" class="auth-label">تکرار رمز عبور</label>
+        <input id="password2" name="password2" type="password" autocomplete="new-password" class="auth-input" required>
+        <p class="auth-note">رمز عبور حداقل ۸ کاراکتر باشد و شامل حروف انگلیسی و عدد باشد. کاراکترهای خاص مثل ! @ * مجاز است.</p>
+        <button type="submit" class="auth-submit">ساخت حساب</button>
+      </form>
+
+    {% else %}
+      <p class="auth-hint">برای ادامه، نام و نام خانوادگی خود را وارد کنید. این اطلاعات برای نمایش در کنار نظرات و گزارش‌های شما استفاده می‌شود.</p>
+      <form method="post" action="{% url 'accounts:complete_profile' %}" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="first_name" class="auth-label">نام</label>
+        <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="150" class="auth-input" value="{{ data.first_name }}" required autofocus>
+        <label for="last_name" class="auth-label">نام خانوادگی</label>
+        <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="150" class="auth-input" value="{{ data.last_name }}" required>
+        <button type="submit" class="auth-submit">ذخیره و ادامه</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

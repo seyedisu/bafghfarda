@@ -1,0 +1,28 @@
+{% extends "admin/change_form.html" %}
+
+{% block content %}
+  {% if chart_options %}
+    <div class="module" style="margin-bottom:20px;padding:16px 20px;">
+      <h2 style="margin:0 0 12px;">نمودار نتایج نظرسنجی</h2>
+      {% if chart_total %}
+        <p style="margin:0 0 14px;color:#555;">مجموع رأی‌ها: <strong>{{ chart_total_display }}</strong></p>
+      {% else %}
+        <p style="margin:0 0 14px;color:#555;">هنوز رأیی ثبت نشده است.</p>
+      {% endif %}
+      <div style="display:grid;gap:10px;">
+        {% for option in chart_options %}
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:4px;">
+              <span>{{ option.text }}</span>
+              <span>{{ option.vote_count }} رأی ({{ option.percent_display }})</span>
+            </div>
+            <div style="height:16px;background:#e5e7eb;border-radius:8px;overflow:hidden;">
+              <div style="height:100%;width:{{ option.percent }}%;background:#d96620;border-radius:8px;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

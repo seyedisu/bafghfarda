@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block route_title %}<a href="{{ report.get_absolute_url }}" class="nav-link">{{ report.title|truncatewords:10 }}</a> ⤍ <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
+  <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'js/interactions.js' %}"></script>
+  <script src="{% static 'js/news_detail.js' %}?v=3"></script>
+{% endblock %}
+
+{% block content %}
+<article class="view w-full max-w-4xl mx-auto px-4 py-8">
+  <a href="{% url 'interactive:list' %}" class="inline-flex text-sm font-bold text-[var(--orange)] no-underline mb-4">← بافق‌فردا تعاملی</a>
+
+  {% if report.status == "pending" %}
+    <p class="interactive-pending">این گزارش در انتظار تایید مدیر است و فعلاً برای دیگران نمایش داده نمی‌شود.</p>
+  {% elif report.status == "rejected" %}
+    <p class="interactive-rejected">این گزارش توسط مدیر رد شده است.</p>
+  {% elif report.status == "archived" %}
+    <p class="interactive-rejected">این گزارش آرشیو شده است.</p>
+  {% endif %}
+
+  {% if is_moderator %}
+    <section class="moderation-panel">
+      <h2 class="moderation-title">پنل مدیریت گزارش</h2>
+      <div class="moderation-actions">
+        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="approve">
+          <button type="submit" class="interactive-cta">تایید گزارش</button>
+        </form>
+        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reject">
+          <button type="submit" class="moderation-btn moderation-btn-warn">رد گزارش</button>
+        </form>
+        {% if report.status != "archived" %}
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="archive">
+            <button type="submit" class="moderation-btn">آرشیو گزارش</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="restore">
+            <button type="submit" class="moderation-btn">بازگرداندن گزارش</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if follow_up_enabled or report.follow_up_requested %}
+        <form method="post" action="{% url 'interactive:report_followup' report.pk %}" class="moderation-form">
+          {% csrf_token %}
+          <label for="followup-status">وضعیت پیگیری</label>
+          <select id="followup-status" name="status">
+            {% for value, label in follow_up_choices %}
+              <option value="{{ value }}" {% if report.follow_up_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <label for="followup-note">نتیجه پیگیری</label>
+          <textarea id="followup-note" name="note" rows="3">{{ report.follow_up_note }}</textarea>
+          <button type="submit" class="interactive-cta">ذخیره پیگیری</button>
+        </form>
+        {% if report.follow_up_requested %}
+          <form method="post" action="{% url 'interactive:report_followup' report.pk %}" class="moderation-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear">
+            <button type="submit" class="moderation-btn moderation-btn-warn">برداشتن قابلیت پیگیری از این گزارش</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <h1 class="text-3xl md:text-4xl font-extrabold leading-[1.8] mt-4 mb-4">{{ report.title }}</h1>
+
+  <div class="flex flex-wrap gap-x-5 gap-y-2 meta border-y border-[var(--border)] py-4 mt-6">
+    <span class="text-xs font-bold text-[var(--orange)]">گزارش خبرنگار</span>
+    <span>خبرنگار: {{ report.author_name }}</span>
+    <span>بازدید: {{ report.views }}</span>
+    <span class="post-date" data-date="{{ report.created_at|date:'Y/m/d H:i' }}"></span>
+  </div>
+
+  {% if report.image %}
+    <div class="hero rounded-lg mt-4">
+      <img class="hero-photo" src="{{ report.image.url }}" alt="{{ report.title }}" loading="lazy">
+      <div class="hero-overlay"></div>
+    </div>
+  {% endif %}
+
+  <div class="mt-7 text-[1.03rem] leading-9 post-content">
+    {{ report.body|linebreaks }}
+  </div>
+
+  {% include "partials/_ad_banner.html" with ad=interactive_ad inline=True %}
+
+  {% if report.follow_up_requested %}
+    <section class="followup-box">
+      <h2 class="followup-title">روند پیگیری گزارش</h2>
+      <p class="followup-status">وضعیت فعلی: <strong>{{ report.get_follow_up_status_display }}</strong></p>
+      {% if report.follow_up_status == "done" and report.follow_up_note %}
+        <div class="followup-result">
+          <strong>نتیجه پیگیری:</strong>
+          <div>{{ report.follow_up_note|linebreaksbr }}</div>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% include "partials/_interactions.html" %}
+
+  <div class="flex flex-wrap gap-3 mt-7">
+    <button id="share-button" type="button"
+            data-title="{{ report.title }}" data-text="{{ report.body|truncatechars:140 }}"
+            class="rounded-xl bg-[var(--orange)] text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-500/30 active:scale-95">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 3.9M15.4 6.6 8.6 10.5"/></svg>اشتراک‌گذاری
+    </button>
+    <a href="{% url 'interactive:list' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">همه گزارش‌ها</a>
+    <a href="{% url 'home:home' %}" class="rounded-xl border border-[var(--border)] px-4 py-2.5 font-bold text-sm no-underline transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md active:scale-95 hover:shadow-lg hover:shadow-black-500/30">صفحه اصلی</a>
+  </div>
+</article>
+{% endblock %}

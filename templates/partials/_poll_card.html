@@ -1,0 +1,70 @@
+{% load static %}
+<article class="poll-card section-panel rounded-2xl" id="poll-{{ poll.pk }}">
+  <div class="poll-head">
+    <span class="poll-badge">نظرسنجی</span>
+    {% if poll.is_ended %}
+      <span class="poll-closed">پایان یافته</span>
+    {% elif not poll.is_active %}
+      <span class="poll-closed">به‌زودی</span>
+    {% endif %}
+    {% if poll.allow_multiple %}
+      <span class="poll-closed">چندگزینه‌ای</span>
+    {% endif %}
+  </div>
+  {% if not hide_question %}
+    <h3 class="poll-question">{{ poll.question }}</h3>
+    {% if poll.description %}
+      <p class="poll-desc">{{ poll.description }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if poll.is_active and user.is_authenticated %}
+    <form method="post" action="{% url 'polls:vote' poll.pk %}" class="poll-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#poll-{{ poll.pk }}">
+      {% if poll.allow_multiple %}
+        <p class="poll-desc">{% if poll.max_choices %}حداکثر {{ poll.max_choices }} گزینه را می‌توانید انتخاب کنید.{% else %}می‌توانید چند گزینه انتخاب کنید.{% endif %}</p>
+      {% endif %}
+      <div class="poll-options">
+        {% for option in poll.poll_options %}
+          <label class="poll-option">
+            {% if poll.allow_multiple %}
+              <input type="checkbox" name="option" value="{{ option.pk }}" {% if option.pk in poll.user_option_ids %}checked{% endif %}>
+            {% else %}
+              <input type="radio" name="option" value="{{ option.pk }}" {% if poll.user_option_id == option.pk %}checked{% endif %} required>
+            {% endif %}
+            <span class="poll-option-text">{{ option.text }}</span>
+            {% if poll.user_option_ids or poll.is_ended %}
+              <span class="poll-option-meta">{{ option.vote_count }} رأی · {{ option.percent }}٪</span>
+              <span class="poll-bar"><span class="poll-bar-fill" style="width: {{ option.percent }}%"></span></span>
+            {% endif %}
+          </label>
+        {% endfor %}
+      </div>
+      <div class="poll-actions">
+        <span class="poll-total">{{ poll.total_votes }} رأی</span>
+        <button type="submit" class="interactive-cta">{% if poll.user_option_ids %}تغییر رأی{% else %}ثبت رأی{% endif %}</button>
+      </div>
+    </form>
+  {% elif poll.is_active %}
+    <p class="poll-login">برای شرکت در نظرسنجی <a href="{% url 'accounts:auth' %}?next={{ request.path|urlencode }}">وارد حساب شوید</a>.</p>
+    <div class="poll-options">
+      {% for option in poll.poll_options %}
+        <div class="poll-option poll-option-static">
+          <span class="poll-option-text">{{ option.text }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="poll-options">
+      {% for option in poll.poll_options %}
+        <div class="poll-option poll-option-static">
+          <span class="poll-option-text">{{ option.text }}</span>
+          <span class="poll-option-meta">{{ option.vote_count }} رأی · {{ option.percent }}٪</span>
+          <span class="poll-bar"><span class="poll-bar-fill" style="width: {{ option.percent }}%"></span></span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="poll-actions"><span class="poll-total">{{ poll.total_votes }} رأی</span></div>
+  {% endif %}
+</article>

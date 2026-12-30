@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}نظرسنجی‌ها{% endblock %}
+{% block route_title %}<a href="{% url 'polls:list' %}" class="nav-link">نظرسنجی‌ها</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=4">{% endblock %}
+
+{% block content %}
+<section class="view w-full max-w-[100rem] mx-auto px-4 py-9">
+  <div class="section-panel rounded-2xl p-6 md:p-8 border-r-4 border-r-[var(--orange)]">
+    <p class="text-[var(--orange)] font-bold text-sm m-0">صدای شما</p>
+    <h1 class="text-3xl font-extrabold mt-2 mb-3">نظرسنجی‌ها</h1>
+  </div>
+
+  {% if messages %}
+    <div class="mt-4">
+      {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mt-7">
+    {% for poll in polls %}
+      {% include "partials/_poll_story_card.html" with post=poll %}
+    {% empty %}
+      <p class="text-[var(--muted)]">هنوز نظرسنجی فعالی وجود ندارد.</p>
+    {% endfor %}
+  </div>
+
+  {% include "partials/_pagination.html" %}
+</section>
+{% endblock %}
