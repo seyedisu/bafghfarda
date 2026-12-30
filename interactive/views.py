@@ -165,7 +165,7 @@ def _parse_body(request):
 @login_required
 def my_comments(request):
     qs = (
-        Comment.objects.filter(user=request.user)
+        Comment.objects.filter(user=request.user, is_active=True, archived_at__isnull=True)
         .select_related("user", "content_type")
         .order_by("-created_at")
     )

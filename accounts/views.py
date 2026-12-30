@@ -317,7 +317,7 @@ def profile_view(request):
     context = {
         "error": error,
         "reports_count": Report.objects.filter(author=user).count(),
-        "comments_count": Comment.objects.filter(user=user).count(),
+        "comments_count": Comment.objects.filter(user=user, is_active=True, archived_at__isnull=True).count(),
         "approved_reports_count": Report.objects.filter(author=user, status="approved").count(),
         "pending_reports_count": Report.objects.filter(author=user, status="pending").count(),
         "joined_at": _jalali_datetime(user.date_joined),

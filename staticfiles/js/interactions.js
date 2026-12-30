@@ -18,6 +18,59 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = loginUrl + "?next=" + encodeURIComponent(window.location.pathname + window.location.search);
   }
 
+  let confirmResolve = null;
+
+  function closeConfirm(result) {
+    const overlay = document.querySelector("[data-bf-confirm]");
+    if (!overlay) return;
+    overlay.hidden = true;
+    if (confirmResolve) {
+      const done = confirmResolve;
+      confirmResolve = null;
+      done(result);
+    }
+  }
+
+  function showConfirmDialog(message, title) {
+    return new Promise((resolve) => {
+      let overlay = document.querySelector("[data-bf-confirm]");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.className = "bf-modal-overlay";
+        overlay.setAttribute("data-bf-confirm", "");
+        overlay.hidden = true;
+        overlay.innerHTML =
+          '<div class="bf-modal" role="dialog" aria-modal="true" aria-labelledby="bf-confirm-title">' +
+            '<div class="bf-modal-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>' +
+            '</div>' +
+            '<h3 class="bf-modal-title" id="bf-confirm-title">حذف نظر</h3>' +
+            '<p class="bf-modal-text" data-bf-confirm-text></p>' +
+            '<div class="bf-modal-actions">' +
+              '<button type="button" class="bf-modal-btn bf-modal-cancel" data-bf-confirm-cancel>انصراف</button>' +
+              '<button type="button" class="bf-modal-btn bf-modal-confirm" data-bf-confirm-ok>حذف</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(overlay);
+        overlay.querySelector("[data-bf-confirm-cancel]").addEventListener("click", () => closeConfirm(false));
+        overlay.querySelector("[data-bf-confirm-ok]").addEventListener("click", () => closeConfirm(true));
+        overlay.addEventListener("click", (event) => {
+          if (event.target === overlay) closeConfirm(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !overlay.hidden) closeConfirm(false);
+        });
+      }
+      const titleEl = overlay.querySelector("#bf-confirm-title");
+      const textEl = overlay.querySelector("[data-bf-confirm-text]");
+      if (titleEl && title) titleEl.textContent = title;
+      if (textEl) textEl.textContent = message;
+      confirmResolve = resolve;
+      overlay.hidden = false;
+      overlay.querySelector("[data-bf-confirm-ok]").focus();
+    });
+  }
+
   async function postForm(url, fields) {
     const body = new FormData();
     Object.keys(fields).forEach((key) => body.append(key, fields[key]));
@@ -134,7 +187,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (event.target.closest("[data-comment-delete-btn]")) {
           const btn = event.target.closest("[data-comment-delete-btn]");
-          if (!window.confirm("این نظر حذف شود؟")) return;
+          const confirmed = await showConfirmDialog(
+            "آیا مطمئن هستید که این نظر حذف شود؟ بعد از حذف در بخش «کامنت‌های من» نمایش داده نمی‌شود.",
+            "حذف نظر"
+          );
+          if (!confirmed) return;
           btn.disabled = true;
           try {
             const { response, data } = await postForm("/interactive/api/comment/" + id + "/delete/", {});
