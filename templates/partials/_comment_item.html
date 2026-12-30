@@ -4,15 +4,18 @@
     <time class="comment-time">{{ comment.created_at_jalali }}</time>
   </header>
   <p class="comment-body" data-comment-body>{{ comment.body|linebreaksbr }}</p>
+  {% if comment.target_title %}
+    <p class="comment-card-target">
+      روی: {% if comment.target_url %}<a href="{{ comment.target_url }}">{{ comment.target_title }}</a>{% else %}{{ comment.target_title }}{% endif %}
+    </p>
+  {% endif %}
   {% if user.is_authenticated and comment.user_id == user.id %}
     <div class="comment-owner-actions">
-      <button type="button" class="comment-action-btn comment-action-edit" data-comment-edit-btn>
+      <button type="button" class="comment-action-btn comment-action-edit" data-comment-edit-btn title="ویرایش نظر" aria-label="ویرایش نظر">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span>ویرایش</span>
       </button>
-      <button type="button" class="comment-action-btn comment-action-danger" data-comment-delete-btn>
+      <button type="button" class="comment-action-btn comment-action-danger" data-comment-delete-btn title="حذف نظر" aria-label="حذف نظر">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-        <span>حذف</span>
       </button>
     </div>
     <form class="comment-edit-form" data-comment-edit-form hidden>

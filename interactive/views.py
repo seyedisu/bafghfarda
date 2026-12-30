@@ -380,6 +380,13 @@ def comment_edit(request, pk):
 
     comment.body = body
     comment.save(update_fields=["body"])
+    target = comment.target
+    comment.target_title = str(target) if target is not None else "مطلب حذف‌شده"
+    comment.target_url = (
+        target.get_absolute_url()
+        if target is not None and hasattr(target, "get_absolute_url")
+        else ""
+    )
     html = render_to_string(
         "partials/_comment_item.html",
         {"comment": comment, "moderator": services.can_moderate_comments(request.user)},

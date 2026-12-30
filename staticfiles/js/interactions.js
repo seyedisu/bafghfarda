@@ -1,7 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const sections = document.querySelectorAll("[data-interactions]");
-  if (!sections.length) return;
-
   function getCookie(name) {
     const match = document.cookie.match(new RegExp("(^|;\\s*)" + name + "=([^;]+)"));
     return match ? decodeURIComponent(match[2]) : "";
@@ -92,6 +89,108 @@ document.addEventListener("DOMContentLoaded", () => {
     return { response, data };
   }
 
+  /* ==================== Comment owner edit / delete (any page) ==================== */
+
+  document.addEventListener("click", async (event) => {
+    const item = event.target.closest("[data-comment-item]");
+    if (!item) return;
+    const id = item.dataset.commentId;
+    const bodyEl = item.querySelector("[data-comment-body]");
+    const editForm = item.querySelector("[data-comment-edit-form]");
+
+    if (event.target.closest("[data-comment-edit-btn]")) {
+      if (editForm) {
+        editForm.hidden = false;
+        if (bodyEl) bodyEl.hidden = true;
+        const area = editForm.querySelector("textarea[name='body']");
+        if (area) area.focus();
+      }
+      return;
+    }
+
+    if (event.target.closest("[data-comment-edit-cancel]")) {
+      if (editForm) editForm.hidden = true;
+      if (bodyEl) bodyEl.hidden = false;
+      return;
+    }
+
+    if (event.target.closest("[data-comment-delete-btn]")) {
+      const btn = event.target.closest("[data-comment-delete-btn]");
+      const confirmed = await showConfirmDialog(
+        "آیا مطمئن هستید که این نظر حذف شود؟ بعد از حذف در بخش «کامنت‌های من» نمایش داده نمی‌شود.",
+        "حذف نظر"
+      );
+      if (!confirmed) return;
+      btn.disabled = true;
+      try {
+        const { response, data } = await postForm("/interactive/api/comment/" + id + "/delete/", {});
+        if (response.status === 401) {
+          goToLogin(data);
+          return;
+        }
+        if (!data.ok) {
+          toast(data.error || "حذف نظر انجام نشد.");
+          return;
+        }
+        const section = item.closest("[data-interactions]");
+        const countEl = section ? section.querySelector("[data-comments-count]") : null;
+        const wrapper = item.closest("[data-comment-card]");
+        (wrapper || item).remove();
+        if (countEl) countEl.textContent = data.count;
+        toast("نظر شما حذف شد.");
+      } catch (error) {
+        toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  });
+
+  document.addEventListener("submit", async (event) => {
+    const editForm = event.target.closest("[data-comment-edit-form]");
+    if (!editForm) return;
+    event.preventDefault();
+    const item = editForm.closest("[data-comment-item]");
+    if (!item) return;
+    const id = item.dataset.commentId;
+    const area = editForm.querySelector("textarea[name='body']");
+    const errEl = editForm.querySelector("[data-comment-edit-error]");
+    const text = (area ? area.value : "").trim();
+    if (errEl) errEl.textContent = "";
+    if (!text) {
+      if (errEl) errEl.textContent = "متن نظر را وارد کنید.";
+      if (area) area.focus();
+      return;
+    }
+    const saveBtn = editForm.querySelector("button[type='submit']");
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      const { response, data } = await postForm("/interactive/api/comment/" + id + "/edit/", { body: text });
+      if (response.status === 401) {
+        goToLogin(data);
+        return;
+      }
+      if (!data.ok) {
+        if (errEl) errEl.textContent = data.error || "ویرایش نظر انجام نشد.";
+        return;
+      }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = data.html;
+      const newItem = tmp.firstElementChild;
+      if (newItem) item.replaceWith(newItem);
+      toast("نظر شما ویرایش شد.");
+    } catch (error) {
+      toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  });
+
+  /* ==================== Reactions and new comments ==================== */
+
+  const sections = document.querySelectorAll("[data-interactions]");
+  if (!sections.length) return;
+
   sections.forEach((section) => {
     const kind = section.dataset.kind;
     const objectId = section.dataset.objectId;
@@ -148,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    /* ==================== Comments ==================== */
+    /* ==================== New comment form ==================== */
 
     const form = section.querySelector("[data-comment-form]");
     if (!form) return;
@@ -158,102 +257,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const errorEl = section.querySelector("[data-comment-error]");
     const textarea = form.querySelector("textarea[name='body']");
     const submit = form.querySelector("button[type='submit']");
-
-    /* ==================== Comment owner edit / delete ==================== */
-
-    if (list) {
-      list.addEventListener("click", async (event) => {
-        const item = event.target.closest("[data-comment-item]");
-        if (!item) return;
-        const id = item.dataset.commentId;
-        const bodyEl = item.querySelector("[data-comment-body]");
-        const editForm = item.querySelector("[data-comment-edit-form]");
-
-        if (event.target.closest("[data-comment-edit-btn]")) {
-          if (editForm) {
-            editForm.hidden = false;
-            if (bodyEl) bodyEl.hidden = true;
-            const area = editForm.querySelector("textarea[name='body']");
-            if (area) area.focus();
-          }
-          return;
-        }
-
-        if (event.target.closest("[data-comment-edit-cancel]")) {
-          if (editForm) editForm.hidden = true;
-          if (bodyEl) bodyEl.hidden = false;
-          return;
-        }
-
-        if (event.target.closest("[data-comment-delete-btn]")) {
-          const btn = event.target.closest("[data-comment-delete-btn]");
-          const confirmed = await showConfirmDialog(
-            "آیا مطمئن هستید که این نظر حذف شود؟ بعد از حذف در بخش «کامنت‌های من» نمایش داده نمی‌شود.",
-            "حذف نظر"
-          );
-          if (!confirmed) return;
-          btn.disabled = true;
-          try {
-            const { response, data } = await postForm("/interactive/api/comment/" + id + "/delete/", {});
-            if (response.status === 401) {
-              goToLogin(data);
-              return;
-            }
-            if (!data.ok) {
-              toast(data.error || "حذف نظر انجام نشد.");
-              return;
-            }
-            item.remove();
-            if (countEl) countEl.textContent = data.count;
-            toast("نظر شما حذف شد.");
-          } catch (error) {
-            toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
-          } finally {
-            btn.disabled = false;
-          }
-        }
-      });
-
-      list.addEventListener("submit", async (event) => {
-        const editForm = event.target.closest("[data-comment-edit-form]");
-        if (!editForm) return;
-        event.preventDefault();
-        const item = editForm.closest("[data-comment-item]");
-        if (!item) return;
-        const id = item.dataset.commentId;
-        const area = editForm.querySelector("textarea[name='body']");
-        const errEl = editForm.querySelector("[data-comment-edit-error]");
-        const text = (area ? area.value : "").trim();
-        if (errEl) errEl.textContent = "";
-        if (!text) {
-          if (errEl) errEl.textContent = "متن نظر را وارد کنید.";
-          if (area) area.focus();
-          return;
-        }
-        const saveBtn = editForm.querySelector("button[type='submit']");
-        if (saveBtn) saveBtn.disabled = true;
-        try {
-          const { response, data } = await postForm("/interactive/api/comment/" + id + "/edit/", { body: text });
-          if (response.status === 401) {
-            goToLogin(data);
-            return;
-          }
-          if (!data.ok) {
-            if (errEl) errEl.textContent = data.error || "ویرایش نظر انجام نشد.";
-            return;
-          }
-          const tmp = document.createElement("div");
-          tmp.innerHTML = data.html;
-          const newItem = tmp.firstElementChild;
-          if (newItem) item.replaceWith(newItem);
-          toast("نظر شما ویرایش شد.");
-        } catch (error) {
-          toast("خطا در ارتباط با سرور. دوباره امتحان کنید.");
-        } finally {
-          if (saveBtn) saveBtn.disabled = false;
-        }
-      });
-    }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
