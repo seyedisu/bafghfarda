@@ -11,6 +11,7 @@ urlpatterns = [
     path("my-comments/", views.my_comments, name="my_comments"),
     path("moderation/", views.moderation_dashboard, name="moderation"),
     path("report/<int:pk>/moderate/", views.report_moderate, name="report_moderate"),
+    path("report/<int:pk>/edit/", views.report_edit, name="report_edit"),
     path("report/<int:pk>/followup/", views.report_followup, name="report_followup"),
     path("report/<int:pk>/<str:slug>/", views.report_detail, name="report_detail"),
     path("report/<int:pk>/", views.report_short_link, name="report_short_link"),

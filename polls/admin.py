@@ -68,6 +68,7 @@ class PollAdmin(admin.ModelAdmin):
         "votes_column",
         "views",
         "push_column",
+        "delete_status_column",
     )
     list_filter = ("status", "allow_multiple", "start_at", "end_at")
     search_fields = ("question", "summary", "content", "description")
@@ -123,6 +124,20 @@ class PollAdmin(admin.ModelAdmin):
         if poll is not None:
             extra_context.update(services.admin_chart_data(poll))
         return super().change_view(request, object_id, form_url, extra_context)
+
+    @admin.display(description="آرشیو", ordering="archived_at")
+    def delete_status_column(self, obj):
+        if obj.archived_at is None:
+            return "_"
+
+        delete_after = obj.archived_at + timezone.timedelta(days=30)
+        remaining = delete_after - timezone.now()
+
+        days = max(0, remaining.days)
+
+        from jalali_date_new.utils import datetime2jalali
+
+        return f"{datetime2jalali(obj.archived_at).strftime('%Y/%m/%d %H:%M')} ({days} روز تا حذف کامل)"
 
     @admin.display(description="وضعیت", ordering="status")
     def status_column(self, obj):

@@ -23,6 +23,7 @@
           {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
         </div>
         <div class="moderation-actions">
+          <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش</a>
           <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
             {% csrf_token %}<input type="hidden" name="action" value="approve">
             <button type="submit" class="interactive-cta">تایید</button>

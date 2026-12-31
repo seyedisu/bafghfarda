@@ -43,6 +43,7 @@
           <textarea name="reason" rows="2" placeholder="دلیل رد (اختیاری)">{{ report.rejection_reason }}</textarea>
           <button type="submit" class="moderation-btn moderation-btn-warn">رد گزارش</button>
         </form>
+        <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش گزارش</a>
         {% if report.status != "archived" %}
           <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
             {% csrf_token %}

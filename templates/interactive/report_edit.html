@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}ویرایش گزارش{% endblock %}
+{% block route_title %}<a href="{{ report.get_absolute_url }}" class="nav-link">{{ report.title|truncatewords:10 }}</a> ⤍ <a href="{% url 'interactive:report_edit' report.pk %}" class="nav-link">ویرایش گزارش</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view report-page w-full">
+  <div class="report-topbar">
+    <a href="{{ report.get_absolute_url }}" class="interactive-cta">بازگشت به گزارش</a>
+  </div>
+  <div class="section-panel rounded-2xl report-panel">
+    <span class="text-[var(--orange)] font-bold text-sm">پنل مدیران</span>
+    <h1 class="text-2xl md:text-3xl font-extrabold mt-2 mb-2">ویرایش گزارش</h1>
+    <p class="interactive-sub text-sm text-[var(--muted)] leading-7 mb-5">متن و تصویر گزارش را ویرایش کنید. تغییرات پس از ذخیره اعمال می‌شود.</p>
+
+    {% if messages %}
+      {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
+    {% endif %}
+    {% if error %}<p class="interactive-error" role="alert">{{ error }}</p>{% endif %}
+
+    <form method="post" action="{% url 'interactive:report_edit' report.pk %}" enctype="multipart/form-data" class="report-form" novalidate>
+      {% csrf_token %}
+      <label for="report-title" class="report-label">عنوان گزارش</label>
+      <input id="report-title" name="title" type="text" maxlength="200" class="report-input" value="{{ data.title }}" required>
+
+      <label for="report-body" class="report-label">متن گزارش</label>
+      <textarea id="report-body" name="body" rows="8" class="report-input report-textarea" required>{{ data.body }}</textarea>
+
+      {% if report.image %}
+        <p class="report-note">تصویر فعلی:</p>
+        <img src="{{ report.image.url }}" alt="{{ report.title }}" style="max-width:240px;border-radius:8px;margin-bottom:8px;">
+        <label class="report-check">
+          <input type="checkbox" name="remove_image" value="1">
+          <span>حذف تصویر فعلی</span>
+        </label>
+      {% endif %}
+
+      <label for="report-image" class="report-label">تصویر جدید (اختیاری)</label>
+      <input id="report-image" name="image" type="file" accept="image/*" class="report-file">
+      <p class="report-note">اگر تصویر جدید انتخاب کنید، جایگزین تصویر فعلی می‌شود. حداکثر حجم تصویر ۳ مگابایت است.</p>
+
+      <div class="report-actions">
+        <button type="submit" class="interactive-cta">ذخیره تغییرات</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

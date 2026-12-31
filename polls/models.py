@@ -19,6 +19,12 @@ class PollQuerySet(models.QuerySet):
     def approved(self):
         return self.filter(status=PollStatus.APPROVED)
 
+    def alive(self):
+        return self.exclude(status=PollStatus.ARCHIVED)
+
+    def archived(self):
+        return self.filter(status=PollStatus.ARCHIVED)
+
     def visible(self):
         now = timezone.now()
         return self.filter(
@@ -26,12 +32,20 @@ class PollQuerySet(models.QuerySet):
             start_at__lte=now,
         ).filter(models.Q(end_at__isnull=True) | models.Q(end_at__gt=now))
 
+    def eligible_for_hard_delete(self, days=30):
+        cutoff = timezone.now() - timezone.timedelta(days=days)
+        return self.archived().filter(archived_at__lte=cutoff)
+
     def draft(self):
-        return self.update(status=PollStatus.DRAFT, push_sent_at=None)
+        return self.update(status=PollStatus.DRAFT, push_sent_at=None, archived_at=None)
 
     def archive(self):
         pks = list(self.values_list("pk", flat=True))
-        updated = self.update(status=PollStatus.ARCHIVED, push_sent_at=None)
+        updated = self.update(
+            status=PollStatus.ARCHIVED,
+            push_sent_at=None,
+            archived_at=timezone.now(),
+        )
         if pks:
             from interactive.services import archive_interactions
 
@@ -91,6 +105,7 @@ class Poll(models.Model):
         help_text="در صورت فعال بودن، هنگام انتشار نظرسنجی برای همه کاربران اعلان ارسال می‌شود.",
     )
     push_sent_at = models.DateTimeField(null=True, blank=True, editable=False, verbose_name="زمان ارسال اعلان")
+    archived_at = models.DateTimeField(null=True, blank=True, db_index=True, verbose_name="تاریخ آرشیو")
 
     objects = PollQuerySet.as_manager()
 
@@ -116,6 +131,11 @@ class Poll(models.Model):
             self.start_at = timezone.now()
         if self.status != PollStatus.APPROVED:
             self.push_sent_at = None
+        if self.status == PollStatus.ARCHIVED:
+            if not self.archived_at:
+                self.archived_at = timezone.now()
+        else:
+            self.archived_at = None
         super().save(*args, **kwargs)
         if self.status == PollStatus.ARCHIVED:
             from interactive.services import archive_interactions

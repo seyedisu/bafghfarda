@@ -225,6 +225,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "interactive.tasks.purge_archive_interactive_task",
         "schedule": crontab(hour=2, minute=6),
     },
+    "purge-archive-polls": {
+        "task": "polls.tasks.purge_archive_polls_task",
+        "schedule": crontab(hour=2, minute=9),
+    },
     "notify-new-polls": {
         "task": "notifications.tasks.notify_new_polls_task",
         "schedule": 60.0,

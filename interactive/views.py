@@ -451,3 +451,61 @@ def reaction_toggle(request):
 
     summary = services.toggle_reaction(request.user, kind, object_id, value)
     return JsonResponse({"ok": True, **summary})
+
+
+@login_required
+def report_edit(request, pk):
+    if not services.can_moderate_reports(request.user):
+        messages.error(request, "دسترسی به ویرایش گزارش ندارید.")
+        return redirect(reverse("interactive:list"))
+
+    report = get_object_or_404(Report, pk=pk)
+    error = ""
+    data = {
+        "title": report.title,
+        "body": report.body,
+    }
+
+    if request.method == "POST":
+        title = (request.POST.get("title") or "").strip()
+        body = (request.POST.get("body") or "").strip()
+        image = request.FILES.get("image")
+        remove_image = bool(request.POST.get("remove_image"))
+        data = {"title": title, "body": body}
+
+        if not title:
+            error = "عنوان گزارش را وارد کنید."
+        elif len(title) > 200:
+            error = "عنوان گزارش حداکثر ۲۰۰ کاراکتر است."
+        elif not body:
+            error = "متن گزارش را وارد کنید."
+        else:
+            report.title = title
+            report.body = body
+            if remove_image:
+                report.image = None
+            elif image is not None:
+                report.image = image
+            try:
+                report.full_clean(exclude=["slug", "approved_at", "approved_by"])
+            except Exception as exc:
+                messages_list = []
+                if hasattr(exc, "message_dict"):
+                    for field_errors in exc.message_dict.values():
+                        messages_list.extend(field_errors)
+                error = " ".join(messages_list) or "اطلاعات وارد شده معتبر نیست."
+            else:
+                report.save()
+                services.sync_report_post(report)
+                messages.success(request, "گزارش به‌روزرسانی شد.")
+                return redirect(report.get_absolute_url())
+
+    return render(
+        request,
+        "interactive/report_edit.html",
+        {
+            "report": report,
+            "error": error,
+            "data": data,
+        },
+    )
