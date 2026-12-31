@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% load static icons %}
 {% block title %}{{ post.post_title }}{% endblock %}
-{% block meta_robots %}noindex, follow{% endblock meta_robots %}
 {% block route_title %}<a href="{{ post.get_absolute_url }}" class="nav-link">{{ post.post_title|truncatewords:10 }}</a> ⤍ <a href="#" class="nav-link">اخبار قدیمی</a> ⤍ <a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/news_detail.css' %}">{% endblock %}
 
