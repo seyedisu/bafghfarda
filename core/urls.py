@@ -20,11 +20,13 @@ from django.conf.urls.static import static
 from django.urls import path, include
 from django.contrib.sitemaps.views import sitemap
 from .sitemaps import sitemaps
+from .views import llms_txt
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    path("llms.txt", llms_txt, name="llms_txt"),
     path('ckeditor5/',include('django_ckeditor_5.urls')),
     path("search/", include("search.urls")),
     path("", include("home.urls")),
