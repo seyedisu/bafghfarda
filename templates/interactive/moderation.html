@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}مدیریت داخل سایت{% endblock %}
 {% block route_title %}<a href="{% url 'interactive:moderation' %}" class="nav-link">مدیریت داخل سایت</a>{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=4">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8?v=6">{% endblock %}
 
 {% block content %}
 <div class="view w-full max-w-5xl mx-auto px-4 py-8">
@@ -43,6 +43,105 @@
         {% if pending_reports.has_previous %}<a href="?reports_page={{ pending_reports.previous_page_number }}">‹ قبل</a>{% endif %}
         <span>صفحه {{ pending_reports.number }} از {{ pending_reports.paginator.num_pages }}</span>
         {% if pending_reports.has_next %}<a href="?reports_page={{ pending_reports.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  <section class="section-panel rounded-2xl p-5 mb-6">
+    <h2 class="text-lg font-extrabold m-0 mb-4">گزارش‌های تایید شده</h2>
+    {% for report in approved_reports %}
+      <div class="moderation-row">
+        <div>
+          <a href="{{ report.get_absolute_url }}" class="font-bold text-[var(--orange)] no-underline">{{ report.title }}</a>
+          <span class="meta"> — {{ report.real_author_name }}{% if report.is_anonymous %} (ناشناس در سایت){% endif %} — {{ report.created_at_jalali }}</span>
+        </div>
+        <div class="moderation-actions" style="flex-wrap:nowrap;overflow-x:auto;gap:.5rem;align-items:center;">
+          <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش</a>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" style="display:flex;gap:.4rem;align-items:center;margin:0;">
+            {% csrf_token %}<input type="hidden" name="action" value="reject">
+            <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" style="width:12rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:inherit;">
+            <button type="submit" class="moderation-btn moderation-btn-warn">رد</button>
+          </form>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="archive">
+            <button type="submit" class="moderation-btn">آرشیو</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">گزارش تایید شده‌ای وجود ندارد.</p>
+    {% endfor %}
+    {% if approved_reports.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی گزارش‌های تایید شده">
+        {% if approved_reports.has_previous %}<a href="?approved_page={{ approved_reports.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ approved_reports.number }} از {{ approved_reports.paginator.num_pages }}</span>
+        {% if approved_reports.has_next %}<a href="?approved_page={{ approved_reports.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  <section class="section-panel rounded-2xl p-5 mb-6">
+    <h2 class="text-lg font-extrabold m-0 mb-4">گزارش‌های رد شده</h2>
+    {% for report in rejected_reports %}
+      <div class="moderation-row">
+        <div>
+          <a href="{{ report.get_absolute_url }}" class="font-bold text-[var(--orange)] no-underline">{{ report.title }}</a>
+          <span class="meta"> — {{ report.real_author_name }}{% if report.is_anonymous %} (ناشناس در سایت){% endif %} — {{ report.created_at_jalali }}</span>
+          {% if report.rejection_reason %}<span class="meta"> — دلیل رد: {{ report.rejection_reason|truncatechars:80 }}</span>{% endif %}
+        </div>
+        <div class="moderation-actions" style="flex-wrap:nowrap;overflow-x:auto;gap:.5rem;align-items:center;">
+          <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش</a>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button type="submit" class="interactive-cta">تایید</button>
+          </form>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="archive">
+            <button type="submit" class="moderation-btn">آرشیو</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">گزارش رد شده‌ای وجود ندارد.</p>
+    {% endfor %}
+    {% if rejected_reports.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی گزارش‌های رد شده">
+        {% if rejected_reports.has_previous %}<a href="?rejected_page={{ rejected_reports.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ rejected_reports.number }} از {{ rejected_reports.paginator.num_pages }}</span>
+        {% if rejected_reports.has_next %}<a href="?rejected_page={{ rejected_reports.next_page_number }}">بعد ›</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  <section class="section-panel rounded-2xl p-5 mb-6">
+    <h2 class="text-lg font-extrabold m-0 mb-4">گزارش‌های آرشیوی</h2>
+    {% for report in archived_reports %}
+      <div class="moderation-row">
+        <div>
+          <a href="{{ report.get_absolute_url }}" class="font-bold text-[var(--orange)] no-underline">{{ report.title }}</a>
+          <span class="meta"> — {{ report.real_author_name }}{% if report.is_anonymous %} (ناشناس در سایت){% endif %} — آرشیو: {{ report.archived_at|jalali }}</span>
+        </div>
+        <div class="moderation-actions" style="flex-wrap:nowrap;overflow-x:auto;gap:.5rem;align-items:center;">
+          <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش</a>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button type="submit" class="interactive-cta">تایید</button>
+          </form>
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" style="display:flex;gap:.4rem;align-items:center;margin:0;">
+            {% csrf_token %}<input type="hidden" name="action" value="reject">
+            <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" style="width:12rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:inherit;">
+            <button type="submit" class="moderation-btn moderation-btn-warn">رد</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-[var(--muted)] m-0">گزارش آرشیوی وجود ندارد.</p>
+    {% endfor %}
+    {% if archived_reports.has_other_pages %}
+      <nav class="comments-pagination" aria-label="صفحه‌بندی گزارش‌های آرشیوی">
+        {% if archived_reports.has_previous %}<a href="?archived_reports_page={{ archived_reports.previous_page_number }}">‹ قبل</a>{% endif %}
+        <span>صفحه {{ archived_reports.number }} از {{ archived_reports.paginator.num_pages }}</span>
+        {% if archived_reports.has_next %}<a href="?archived_reports_page={{ archived_reports.next_page_number }}">بعد ›</a>{% endif %}
       </nav>
     {% endif %}
   </section>

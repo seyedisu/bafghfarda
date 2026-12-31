@@ -2,8 +2,8 @@
 {% load static %}
 {% block title %}صفحه اصلی{% endblock %}
 {% block route_title %}<a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=9"><link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=5">{% endblock %}
-{% block extra_js %}<script src="{% static 'js/home.js' %}?v=3"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=16"><link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8?v=8">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/home.js' %}?v=7"></script>{% endblock %}
 {% block meta_description %}بافق‌فردا؛ رسانه خبری-تحلیلی مستقل شهرستان بافق. آخرین اخبار بافق، گزارش‌های شهروندی و نظرسنجی‌های محلی.{% endblock meta_description %}
 {% block og_title %}بافق‌فردا | صفحه اصلی{% endblock og_title %}
 {% block og_description %}آخرین اخبار، گزارش‌ها و نظرسنجی‌های شهرستان بافق{% endblock og_description %}
@@ -31,7 +31,7 @@
   <section class="w-full max-w-[100rem] mx-auto px-4 pt-7">
     <div class="grid lg:grid-cols-3 gap-5">
 
-      <div class="lg:col-span-2 hero-slider" data-hero-slider aria-roledescription="carousel" aria-label="اخبار ویژه">
+      <div class="lg:col-span-2 hero-slider aspect-video" data-hero-slider aria-roledescription="carousel" aria-label="اخبار ویژه">
         {% if special_posts %}
         <div class="hero-track" data-hero-track>
           {% for special_post in special_posts %}
@@ -40,16 +40,16 @@
                 <img src="{{ special_post.post.image.url }}" alt="{% firstof special_post.post.image_alt special_post.post.title %}" class="hero-photo" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" onerror="this.style.display='none'">
               {% endif %}
               <div class="hero-overlay absolute inset-0"></div>
+              <a href="{{ special_post.post.get_absolute_url }}" class="hero-stretched-link" aria-label="{{ special_post.post.title }}"></a>
               <div class="hero-content">
                 <span class="hero-badge">خبر ویژه</span>
                 <a href="{{ special_post.post.get_absolute_url }}" class="block no-underline">
-                  <h2 class="hero-title">{{ special_post.post.title|truncatewords:12 }}</h2>
+                  <h2 class="hero-title">{{ special_post.post.title|truncatewords:8 }}</h2>
                 </a>
                 <div class="hero-meta">
                   {% if special_post.post.category %}<span class="hero-category">{{ special_post.post.category.name }}</span>{% endif %}
                   <span class="post-date" data-date="{{ special_post.post.publish_date|date:'Y/m/d' }}">{{ special_post.post.publish_date|jalali }}</span>
                 </div>
-                <a href="{{ special_post.post.get_absolute_url }}" class="hero-cta">مشاهده خبر ویژه</a>
               </div>
             </article>
           {% endfor %}

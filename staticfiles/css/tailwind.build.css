@@ -1500,3 +1500,7 @@ video {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.aspect-video {
+  aspect-ratio: 16 / 9;
+}

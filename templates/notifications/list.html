@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}اعلان‌ها{% endblock %}
+{% block route_title %}<a href="{% url 'notifications:list' %}" class="nav-link">اعلان‌ها</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="view account-page w-full">
+  <div class="account-head">
+    <span class="auth-eyebrow">بافق‌فردا</span>
+    <h1 class="auth-title">اعلان‌ها</h1>
+  </div>
+
+  <section class="account-card">
+    <div id="notif-list" class="account-notifs"></div>
+  </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var displayedNotifs = [];
+
+function renderNotifs() {
+  var box = document.getElementById('notif-list');
+  if (!box) return;
+  if (!displayedNotifs.length) { box.innerHTML = '<p class="auth-note">اعلانی وجود ندارد.</p>'; return; }
+  box.innerHTML = displayedNotifs.map(function (n) {
+    return '<div class="notif-item">' +
+      '<div class="notif-title">' + (n.title || '') + '</div>' +
+      (n.body ? '<div class="notif-body">' + n.body + '</div>' : '') +
+      (n.url ? '<div class="notif-actions"><a href="' + n.url + '" class="account-outline-btn">مشاهده</a></div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.BafqNotifications) {
+    displayedNotifs = window.BafqNotifications.list().slice();
+    window.BafqNotifications.clearViewed();
+  }
+  renderNotifs();
+  setInterval(function () {
+    if (!window.BafqNotifications) return;
+    var current = window.BafqNotifications.list();
+    var ids = displayedNotifs.map(function (n) { return n.id; });
+    var newOnes = current.filter(function (n) { return ids.indexOf(n.id) === -1; });
+    if (newOnes.length) {
+      displayedNotifs = newOnes.concat(displayedNotifs);
+      renderNotifs();
+    }
+  }, 5000);
+});
+</script>
+{% endblock %}

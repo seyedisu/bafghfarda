@@ -1,4 +1,4 @@
-const CACHE_NAME = "bafgh-farda-v13";
+const CACHE_NAME = "bafgh-farda-v14";
 
 const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
 

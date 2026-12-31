@@ -716,6 +716,11 @@
 }
 .comments-pagination a { color: var(--orange); font-weight: 800; text-decoration: none; }
 .report-check { display: flex; align-items: center; gap: .5rem; font-weight: 700; margin-top: .8rem; }
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+.report-check input[type="checkbox"] { accent-color: var(--orange); width: 1.15rem; height: 1.15rem; cursor: pointer; }
+.poll-option input[type="checkbox"],
+.poll-option input[type="radio"] { accent-color: var(--orange); width: 1.15rem; height: 1.15rem; cursor: pointer; }
 
 /* ==================== Polls ==================== */
 .poll-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }

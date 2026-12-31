@@ -44,7 +44,7 @@
   <link rel="icon" href="{% static 'logo/faveicon.png' %}">
 
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
-  <link rel="stylesheet" href="{% static 'css/tailwind.build.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/tailwind.build.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v=6">
   {% block extra_css %}{% endblock %}
 </head>
@@ -217,6 +217,7 @@
   <template id="icon-moon-tpl">{% icon "moon" "w-5 h-5" %}</template>
   <template id="icon-sun-tpl">{% icon "sun" "w-5 h-5" %}</template>
   <script src="{% static 'js/base.js' %}?v=4"></script>
+  <script src="{% static 'js/notifications.js' %}"></script>
   <script src="{% static 'js/pwa.js' %}"></script>
   <script src="{% static 'js/page-slide.js' %}?v=2"></script>
   {% block extra_js %}{% endblock %}

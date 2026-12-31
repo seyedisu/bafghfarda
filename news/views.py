@@ -61,7 +61,7 @@ def tag_list(request):
 
 def post_detail(request, pk, slug):
     post = get_object_or_404(
-        models.Post.objects.published(),
+        models.Post.objects.published().prefetch_related("gallery_images"),
         pk=pk,
         slug=slug,
     )

@@ -131,6 +131,7 @@ class Report(models.Model):
     )
     follow_up_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان پیگیری")
     is_anonymous = models.BooleanField(default=False, verbose_name="ارسال ناشناس")
+    author_device_id = models.CharField(max_length=64, blank=True, default="", verbose_name="شناسه دستگاه ثبت‌کننده")
     publish_as_post = models.BooleanField(
         default=False,
         verbose_name="انتشار به‌عنوان خبر در صفحه اصلی",

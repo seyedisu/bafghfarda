@@ -1,8 +1,21 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}ارسال گزارش شهروندی{% endblock %}
-{% block route_title %}<a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a> ⤍ <a href="{% url 'interactive:report_create' %}" class="nav-link">ارسال گزارش</a>{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">{% endblock %}
+{% block route_title %}<a href="{% url 'interactive:report_create' %}" class="nav-link">ارسال گزارش</a> ⤍ <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8">{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  try {
+    var key = 'bafq_device_id';
+    var id = localStorage.getItem(key);
+    if (!id) { id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(16).slice(2)); localStorage.setItem(key, id); }
+    var el = document.getElementById('report-device-id');
+    if (el) el.value = id;
+  } catch (e) {}
+})();
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="view report-page w-full">
@@ -19,8 +32,9 @@
     {% endif %}
     {% if error %}<p class="interactive-error" role="alert">{{ error }}</p>{% endif %}
 
-    <form method="post" action="{% url 'interactive:report_create' %}" enctype="multipart/form-data" class="report-form" novalidate>
+    <form method="post" action="{% url 'interactive:report_create' %}" enctype="multipart/form-data" class="report-form" novalidate id="report-create-form">
       {% csrf_token %}
+      <input type="hidden" name="device_id" id="report-device-id" value="">
       <label for="report-title" class="report-label">عنوان گزارش</label>
       <input id="report-title" name="title" type="text" maxlength="200" class="report-input" value="{{ data.title }}" required>
 
@@ -35,7 +49,7 @@
         <input type="checkbox" name="is_anonymous" value="1" {% if data.is_anonymous %}checked{% endif %}>
         <span>ارسال به صورت ناشناس</span>
       </label>
-      <p class="report-note">اگر این گزینه را فعال کنید، نام شما در سایت نمایش داده نمی‌شود. مدیران برای بررسی گزارش، نویسنده را می‌بینند.</p>
+      <p class="report-note">اگر این گزینه را فعال کنید، نام شما در سایت نمایش داده نمی‌شود.</p>
 
       {% if follow_up_enabled %}
         <label class="report-check">

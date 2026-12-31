@@ -15,6 +15,8 @@ from django.views.decorators.http import require_POST
 from home.models import Ad, AdLocations
 
 from . import services
+from notifications.push import broadcast as notify_broadcast
+
 from .models import (
     Comment,
     FollowUpStatus,
@@ -58,6 +60,7 @@ def report_create(request):
         image = request.FILES.get("image")
         needs_follow_up = bool(request.POST.get("needs_follow_up"))
         is_anonymous = bool(request.POST.get("is_anonymous"))
+        author_device_id = (request.POST.get("device_id") or "").strip()[:64]
         data = {"title": title, "body": body, "needs_follow_up": needs_follow_up, "is_anonymous": is_anonymous}
 
         if not title:
@@ -73,6 +76,7 @@ def report_create(request):
                 title=title,
                 body=body,
                 is_anonymous=is_anonymous,
+                author_device_id=author_device_id,
                 follow_up_requested=needs_follow_up and settings_obj.follow_up_enabled,
             )
             if image is not None:
@@ -87,6 +91,16 @@ def report_create(request):
                 error = " ".join(messages_list) or "اطلاعات وارد شده معتبر نیست."
             else:
                 report.save()
+                try:
+                    if report.author_device_id:
+                        notify_broadcast(
+                            f"گزارش {report.title} ثبت شد. در انتظار تایید مدیر.",
+                            "",
+                            report.get_absolute_url(),
+                            target_device=report.author_device_id,
+                        )
+                except Exception:
+                    pass
                 messages.success(
                     request,
                     "گزارش شما ارسال شد و بعد از تایید در بخش «بافق‌فردا تعاملی» نمایش داده می‌شود.",
@@ -216,6 +230,9 @@ def moderation_dashboard(request):
         messages.error(request, "دسترسی به بخش مدیریت داخل سایت ندارید.")
         return redirect(reverse("home:home"))
     pending_reports = []
+    approved_reports = []
+    rejected_reports = []
+    archived_reports = []
     if can_reports:
         pending_qs = (
             Report.objects.filter(status=ReportStatus.PENDING)
@@ -224,6 +241,24 @@ def moderation_dashboard(request):
             .order_by("-created_at")
         )
         pending_reports = Paginator(pending_qs, 20).get_page(request.GET.get("reports_page", 1))
+        approved_qs = (
+            Report.objects.filter(status=ReportStatus.APPROVED)
+            .select_related("author")
+            .order_by("-approved_at", "-created_at")
+        )
+        approved_reports = Paginator(approved_qs, 20).get_page(request.GET.get("approved_page", 1))
+        rejected_qs = (
+            Report.objects.filter(status=ReportStatus.REJECTED)
+            .select_related("author")
+            .order_by("-created_at")
+        )
+        rejected_reports = Paginator(rejected_qs, 20).get_page(request.GET.get("rejected_page", 1))
+        archived_qs = (
+            Report.objects.filter(status=ReportStatus.ARCHIVED)
+            .select_related("author")
+            .order_by("-archived_at")
+        )
+        archived_reports = Paginator(archived_qs, 20).get_page(request.GET.get("archived_reports_page", 1))
     archived_comments = []
     active_comments = []
     if can_comments:
@@ -243,6 +278,9 @@ def moderation_dashboard(request):
         "interactive/moderation.html",
         {
             "pending_reports": pending_reports,
+            "approved_reports": approved_reports,
+            "rejected_reports": rejected_reports,
+            "archived_reports": archived_reports,
             "active_comments": active_comments,
             "archived_comments": archived_comments,
             "can_moderate_reports": can_reports,
@@ -263,11 +301,13 @@ def report_moderate(request, pk):
         report.approved_at = report.approved_at or timezone.now()
         report.approved_by = request.user
         report.rejection_reason = ""
+        report.archived_at = None
     elif action == "reject":
         report.status = ReportStatus.REJECTED
         report.approved_at = None
         report.approved_by = request.user
         report.rejection_reason = (request.POST.get("reason") or "").strip()
+        report.archived_at = None
     elif action == "archive":
         report.status = ReportStatus.ARCHIVED
         report.archived_at = timezone.now()
@@ -278,7 +318,26 @@ def report_moderate(request, pk):
     messages.success(request, "وضعیت گزارش به‌روزرسانی شد.")
     report.save()
     services.sync_report_post(report)
-    return redirect(report.get_absolute_url())
+    next_url = request.META.get("HTTP_REFERER") or report.get_absolute_url()
+    try:
+        if report.author_device_id:
+            if action == "approve":
+                notify_broadcast(
+                    f"گزارش {report.title} تایید شد",
+                    "",
+                    report.get_absolute_url(),
+                    target_device=report.author_device_id,
+                )
+            elif action == "reject":
+                notify_broadcast(
+                    f"گزارش {report.title} رد شد.",
+                    report.rejection_reason,
+                    report.get_absolute_url(),
+                    target_device=report.author_device_id,
+                )
+    except Exception:
+        pass
+    return redirect(next_url)
 
 
 @login_required
@@ -305,6 +364,24 @@ def report_followup(request, pk):
                 report.follow_up_requested = True
     messages.success(request, "پیگیری گزارش به‌روزرسانی شد.")
     report.save()
+    try:
+        if report.author_device_id:
+            if report.follow_up_status == FollowUpStatus.IN_PROGRESS:
+                notify_broadcast(
+                    f"گزارش {report.title} درحال پیگیری میباشد.",
+                    "",
+                    report.get_absolute_url(),
+                    target_device=report.author_device_id,
+                )
+            elif report.follow_up_status == FollowUpStatus.DONE:
+                notify_broadcast(
+                    f"پیگیری گزارش {report.title} انجام شد",
+                    report.follow_up_note,
+                    report.get_absolute_url(),
+                    target_device=report.author_device_id,
+                )
+    except Exception:
+        pass
     return redirect(report.get_absolute_url())
 
 

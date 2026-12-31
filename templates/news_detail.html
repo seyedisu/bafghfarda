@@ -4,7 +4,8 @@
 {% block route_title %}<a href="{{ post.get_absolute_url }}" class="nav-link">{{ post.title|truncatewords:10 }}</a> ⤍ {% if post.category %}<a href="{{ post.category.get_absolute_url }}" class="nav-link">{{ post.category.name }}</a> ⤍ {% endif %}<a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
-  <link rel="stylesheet" href="{% static 'css/interactive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8">
 {% endblock %}
 {% block meta_description %}{% firstof post.meta_description post.summary post.title %}{% endblock meta_description %}
 {% block og_title %}{{ post.title }}{% endblock og_title %}
@@ -59,6 +60,36 @@
 
   {% include "partials/_ad_banner.html" with ad=article_ad inline=True %}
 
+  {% if post.gallery_images.all %}
+    <section class="section-panel rounded-2xl p-5 mt-8">
+      <h2 class="text-base font-extrabold mt-0 mb-3">گالری</h2>
+      <div class="hero-slider gallery-slider" data-hero-slider aria-roledescription="carousel" aria-label="گالری تصاویر">
+        <div class="hero-track" data-hero-track>
+          {% for gi in post.gallery_images.all %}
+            <article class="hero group" data-hero-slide aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+              <img src="{{ gi.image.url }}" alt="{% firstof gi.caption post.title %}" class="hero-photo" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" onerror="this.style.display='none'">
+              <div class="hero-overlay absolute inset-0"></div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if post.gallery_images.all|length > 1 %}
+        <div class="hero-controls">
+          <button type="button" class="hero-nav" data-hero-prev aria-label="اسلاید قبلی">‹</button>
+          <div class="hero-dots" role="tablist" aria-label="انتخاب اسلاید">
+            {% for gi in post.gallery_images.all %}
+              <button type="button" class="hero-dot{% if forloop.first %} is-active{% endif %}" data-hero-dot="{{ forloop.counter0 }}" role="tab" aria-label="اسلاید {{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+            {% endfor %}
+          </div>
+          <span class="hero-counter"><b data-hero-current>۱</b> / {{ post.gallery_images.all|length }}</span>
+          <button type="button" class="hero-nav" data-hero-next aria-label="اسلاید بعدی">›</button>
+          <button type="button" class="hero-pause" data-hero-pause aria-label="توقف پخش خودکار" aria-pressed="false">توقف</button>
+        </div>
+        <span class="hero-progress" aria-hidden="true"><span class="hero-progress-fill" data-hero-progress></span></span>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
   {% if post.tags.all %}
     <section class="section-panel rounded-2xl p-5 mt-8">
       <h2 class="text-base font-extrabold mt-0">برچسب‌های این مطلب</h2>
@@ -85,6 +116,7 @@
 {% endblock %}
 
 {% block extra_js %}
+  <script src="{% static 'js/home.js' %}?v=7"></script>
   <script src="{% static 'js/news_detail.js' %}?v=3"></script>
   <script src="{% static 'js/interactions.js' %}"></script>
 {% endblock %}

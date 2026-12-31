@@ -1232,6 +1232,10 @@ html[data-theme="dark"] .field-mobile_image .help > div { color: #a9f0c8; }
   background: var(--a-paper) !important;
   border-color: var(--a-border) !important;
   border-radius: 12px 12px 0 0 !important;
+  overflow: visible !important;
+}
+.ck.ck-dropdown__panel {
+  z-index: 9999 !important;
 }
 .ck.ck-toolbar .ck-button:hover { background: var(--a-green-soft) !important; }
 .ck.ck-button.ck-on { background: var(--a-green-soft) !important; color: var(--a-green-dark) !important; }
@@ -1771,10 +1775,14 @@ body.login {
 
   /* ادیتور متن خبر */
   .ck.ck-editor { max-width: 100%; }
+  .ck.ck-editor {
+    max-width: 100%;
+    overflow: visible;
+  }
   .ck.ck-toolbar {
     flex-wrap: wrap;
     max-width: 100%;
-    overflow-x: auto;
+    overflow: visible !important;
   }
   .ck.ck-toolbar .ck-toolbar__items {
     flex-wrap: wrap;
@@ -1850,4 +1858,64 @@ body.login {
 }
 .inline-group .add-row a:hover {
   background: var(--a-green-soft);
+}
+
+/* ==================== پیش‌نمایش گالری ==================== */
+.gallery-image-preview {
+  display: block;
+  margin-top: .35rem;
+}
+.field-image .gallery-image-preview,
+.inline-group .gallery-image-preview {
+  max-width: 96px;
+  height: 56px;
+  object-fit: contain;
+}
+.inline-group .tabular table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 620px;
+}
+.inline-group .tabular tr,
+.inline-group .tabular tr.form-row,
+.inline-group .tabular tbody tr {
+  display: table-row;
+}
+.inline-group .tabular th.original,
+.inline-group .tabular td.original { width: 32px; }
+.inline-group .tabular th.original p,
+.inline-group .tabular td.original p { display: none; }
+.inline-group .tabular th.column-image,
+.inline-group .tabular td.field-image { width: 200px; }
+.inline-group .tabular th.column-preview,
+.inline-group .tabular td.field-preview { width: 104px; }
+.inline-group .tabular th.column-caption,
+.inline-group .tabular td.field-caption { width: 180px; }
+.inline-group .tabular th.column-order,
+.inline-group .tabular td.field-order { width: 72px; }
+.inline-group .tabular th:last-child,
+.inline-group .tabular td.delete { width: 60px; }
+.inline-group .tabular th,
+.inline-group .tabular td { overflow: hidden; }
+.inline-group .tabular td.field-preview p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0;
+  align-items: center;
+}
+.inline-group .tabular td.field-image input[type=file] {
+  width: 100%;
+  max-width: 100%;
+}
+input[type=file].gallery-multi-file {
+  max-width: 100%;
+}
+@media (max-width: 768px) {
+  .tabular table {
+    min-width: 480px;
+  }
+  .inline-group .inline-related .field-image input[type=file] {
+    font-size: .72rem;
+  }
 }

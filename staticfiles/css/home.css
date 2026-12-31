@@ -67,6 +67,42 @@
   transform: scale(1.04);
 }
 
+/* گالری: بدون کراپ، نسبت اصلی تصویر */
+.gallery-slider {
+  background: transparent;
+}
+
+.gallery-slider .hero {
+  background: transparent;
+}
+
+.gallery-slider .hero-photo {
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* گالری: حذف مربع کج */
+.gallery-slider .hero-overlay:before {
+  display: none;
+}
+
+.gallery-slider .hero-overlay {
+  border-radius: 12px;
+  inset: auto;
+  transition: transform .9s ease;
+}
+
+.gallery-slider:hover .hero-photo,
+.gallery-slider:hover .hero-overlay {
+  transform: scale(1.04);
+}
+
+/* گالری: گوشه‌های گرد روی کادر */
+.gallery-slider,
+.gallery-slider .hero {
+  border-radius: 14px;
+}
+
 .hero-overlay {
   position: absolute;
   inset: 0;
@@ -97,7 +133,9 @@
   z-index: 3;
   width: 100%;
   direction: rtl;
-  padding: 1.5rem 1.75rem 4.5rem;
+  padding: 1.25rem 1.75rem 3.25rem;
+  overflow: hidden;
+  max-height: 100%;
 }
 
 .hero-badge {
@@ -120,6 +158,11 @@
   font-weight: 800;
   line-height: 1.75;
   text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hero-meta {
@@ -158,6 +201,22 @@
   background: #df7a37;
   color: #fff;
   transform: translateY(-2px);
+}
+
+/* =========================
+   لینک کل اسلاید (پست‌های ویژه)
+========================= */
+
+.hero-stretched-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  text-decoration: none;
+}
+
+.hero-stretched-link:focus-visible {
+  outline: 3px solid #f5a05c;
+  outline-offset: -3px;
 }
 
 /* =========================
@@ -327,10 +386,7 @@
 ========================= */
 
 @media (max-width: 640px) {
-  .hero-slider {
-    aspect-ratio: 4 / 3;
-    border-radius: 14px;
-  }
+  .hero-slider { aspect-ratio: 16 / 9; border-radius: 14px; }
 
   .hero-content,
   .hero > div:last-child {

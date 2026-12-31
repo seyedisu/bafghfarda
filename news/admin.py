@@ -1,18 +1,54 @@
 from django.contrib import admin, messages
 from django.utils import timezone
 from django.utils.html import format_html
+from django import forms
 from django.db import models
 
 from jalali_date_new.fields import JalaliDateTimeField
 from jalali_date_new.widgets import AdminJalaliDateTimeWidget
 from jalali_date_new.utils import datetime2jalali
 
-from .models import Post, Category, Tag, PostStatus
+from .models import Post, Category, Tag, PostStatus, PostImage
+
+
+class PostImageInline(admin.TabularInline):
+    model = PostImage
+    extra = 1
+    fields = ("image", "preview", "caption", "order")
+    readonly_fields = ("preview",)
+    ordering = ("order", "id")
+
+    def preview(self, obj):
+        if obj and getattr(obj, "image", None):
+            return format_html(
+                '<img src="{}" alt="" class="admin-image-thumb gallery-image-preview" data-preview="true">',
+                obj.image.url,
+            )
+        return format_html(
+            '<img alt="" class="admin-image-thumb gallery-image-preview" data-preview="true" style="display:none;">'
+        )
+    preview.short_description = "پیش‌نمایش"
+
+    def get_formset(self, request, obj=None, **kwargs):
+        formset = super().get_formset(request, obj, **kwargs)
+        # Allow selecting multiple files at once (mobile gallery, etc.)
+        try:
+            formset.form.base_fields["image"].widget.attrs["multiple"] = True
+            formset.form.base_fields["image"].widget.attrs["class"] = (
+                (formset.form.base_fields["image"].widget.attrs.get("class", "") + " gallery-multi-file").strip()
+            )
+        except Exception:
+            pass
+        return formset
 
 
 # Post Admin
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
+    inlines = [PostImageInline]
+
+    class Media:
+        js = ("js/admin-gallery-preview.js",)
 
     # =========================
     # FORM OVERRIDES
@@ -166,6 +202,18 @@ class PostAdmin(admin.ModelAdmin):
             obj.author = request.user
 
         return super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # Support selecting multiple files at once in gallery image inputs.
+        post = form.instance
+        for key, files in request.FILES.lists():
+            if not (key.startswith("gallery_images-") and key.endswith("-image")):
+                continue
+            if len(files) <= 1:
+                continue
+            for extra_file in files[1:]:
+                PostImage.objects.create(post=post, image=extra_file)
 
     # =========================
     # IMAGE PREVIEW

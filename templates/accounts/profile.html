@@ -101,6 +101,14 @@
       </form>
     </section>
 
+    <section class="account-card">
+      <h2 class="account-card-title">اعلان‌ها</h2>
+      <p class="auth-note" id="notif-count-text">اعلانی وجود ندارد.</p>
+      <div class="account-card-actions">
+        <a href="{% url 'notifications:list' %}" class="account-outline-btn">مشاهده اعلان‌ها</a>
+      </div>
+    </section>
+
     <section class="account-card account-card-danger">
       <h2 class="account-card-title">خروج از حساب</h2>
       <p class="account-danger-text">با خروج از حساب، تا ورود دوباره با شماره تلفن و رمز عبور نمی‌توانید گزارش، نظر یا بازخورد ثبت کنید.</p>
@@ -112,4 +120,17 @@
     </section>
   </div>
 </section>
+{% endblock %}
+{% block extra_js %}
+<script>
+function updateNotifCount() {
+  var el = document.getElementById('notif-count-text');
+  if (!el || !window.BafqNotifications) return;
+  var list = window.BafqNotifications.list();
+  var unread = list.filter(function (n) { return !n.read; }).length;
+  el.textContent = unread > 0 ? (unread + ' اعلان خوانده نشده') : 'اعلانی وجود ندارد.';
+}
+document.addEventListener('DOMContentLoaded', function () { updateNotifCount(); });
+setInterval(updateNotifCount, 5000);
+</script>
 {% endblock %}

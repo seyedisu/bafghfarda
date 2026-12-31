@@ -22,6 +22,7 @@ class Notification(models.Model):
     title = models.CharField(max_length=120, verbose_name="عنوان")
     body = models.TextField(verbose_name="متن")
     url = models.CharField(max_length=500, blank=True, default="/", verbose_name="لینک")
+    target_device = models.CharField(max_length=64, blank=True, default="", db_index=True, verbose_name="دستگاه مقصد")
     created_at = models.DateTimeField(default=timezone.now, db_index=True, verbose_name="زمان ساخت")
 
     class Meta:

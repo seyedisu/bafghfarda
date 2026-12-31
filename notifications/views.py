@@ -3,6 +3,8 @@ import json
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+from django.db.models import Q
+from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .models import Device, Notification
@@ -61,7 +63,9 @@ def pending_notifications(request):
         return JsonResponse({"ok": True, "notifications": [], "next_after": latest_id})
 
     items = list(
-        Notification.objects.filter(id__gt=after).order_by("id")[:20]
+        Notification.objects.filter(id__gt=after)
+        .filter(Q(target_device="") | Q(target_device=device_id))
+        .order_by("id")[:20]
     )
     notifications = []
     next_after = max(after, latest_id)
@@ -84,3 +88,7 @@ def pending_notifications(request):
     return JsonResponse(
         {"ok": True, "notifications": notifications, "next_after": next_after}
     )
+
+
+def notifications_page(request):
+    return render(request, "notifications/list.html")

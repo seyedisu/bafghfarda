@@ -220,3 +220,37 @@ class Post(models.Model):
         verbose_name = "پست"
         verbose_name_plural = "پست ها"
 
+
+class PostImage(models.Model):
+    """تصاویر گالری یک خبر (اختیاری)."""
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="gallery_images",
+        verbose_name="خبر",
+    )
+    image = models.ImageField(
+        upload_to="news/gallery/%Y/%m/%d",
+        verbose_name="تصویر",
+        help_text="حداکثر حجم ۵۰۰ کیلوبایت. هر ابعادی مجاز است.",
+        validators=[MaxSizeValidator(500)],
+    )
+    caption = models.CharField(
+        max_length=200,
+        blank=True,
+        null=True,
+        verbose_name="توضیح تصویر",
+    )
+    order = models.PositiveIntegerField(
+        default=0,
+        verbose_name="ترتیب",
+    )
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "تصویر گالری"
+        verbose_name_plural = "تصاویر گالری"
+
+    def __str__(self):
+        return f"{self.post.title} - {self.id}"

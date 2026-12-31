@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}ویرایش گزارش{% endblock %}
 {% block route_title %}<a href="{{ report.get_absolute_url }}" class="nav-link">{{ report.title|truncatewords:10 }}</a> ⤍ <a href="{% url 'interactive:report_edit' report.pk %}" class="nav-link">ویرایش گزارش</a>{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8?v=4">{% endblock %}
 
 {% block content %}
 <section class="view report-page w-full">

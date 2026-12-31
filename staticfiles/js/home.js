@@ -119,6 +119,56 @@ document.addEventListener("DOMContentLoaded", () => {
   slider.addEventListener("touchstart", () => { if (!paused) stopAuto(); }, { passive: true });
   slider.addEventListener("touchend", () => { if (!paused) startAuto(); }, { passive: true });
 
+  // گالری: گرادیان فقط روی خود تصویر
+  if (slider.classList.contains("gallery-slider")) {
+    const fitOverlays = () => {
+      const box = slider.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      slider.querySelectorAll(".hero").forEach((hero) => {
+        const img = hero.querySelector(".hero-photo");
+        const overlay = hero.querySelector(".hero-overlay");
+        if (!img || !overlay) return;
+        const apply = () => {
+          const iw = img.naturalWidth;
+          const ih = img.naturalHeight;
+          if (!iw || !ih) return;
+          const boxRatio = box.width / box.height;
+          const imgRatio = iw / ih;
+          let w, h;
+          if (imgRatio > boxRatio) {
+            w = box.width;
+            h = box.width / imgRatio;
+          } else {
+            h = box.height;
+            w = box.height * imgRatio;
+          }
+          const left = (box.width - w) / 2;
+          const top = (box.height - h) / 2;
+          img.style.position = "absolute";
+          img.style.width = w + "px";
+          img.style.height = h + "px";
+          img.style.left = left + "px";
+          img.style.top = top + "px";
+          img.style.right = "auto";
+          img.style.bottom = "auto";
+          img.style.objectFit = "fill";
+          overlay.style.width = w + "px";
+          overlay.style.height = h + "px";
+          overlay.style.left = left + "px";
+          overlay.style.top = top + "px";
+        };
+        if (img.complete && img.naturalWidth) apply();
+        else img.addEventListener("load", apply, { once: true });
+      });
+    };
+    fitOverlays();
+    window.addEventListener("resize", fitOverlays);
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(fitOverlays);
+      ro.observe(slider);
+    }
+  }
+
   goToSlide(0, false);
   if (!reducedMotion && slides.length > 1) {
     restartProgress();

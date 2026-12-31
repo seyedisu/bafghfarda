@@ -4,7 +4,7 @@
 {% block route_title %}<a href="{{ report.get_absolute_url }}" class="nav-link">{{ report.title|truncatewords:10 }}</a> ⤍ <a href="{% url 'interactive:list' %}" class="nav-link">بافق‌فردا تعاملی</a>{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/news_detail.css' %}">
-  <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8?v=4">
 {% endblock %}
 {% block meta_description %}{{ report.body|striptags|truncatechars:155 }}{% endblock meta_description %}
 {% block og_title %}{{ report.title }}{% endblock og_title %}
@@ -50,12 +50,6 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="archive">
             <button type="submit" class="moderation-btn">آرشیو گزارش</button>
-          </form>
-        {% else %}
-          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="restore">
-            <button type="submit" class="moderation-btn">بازگرداندن گزارش</button>
           </form>
         {% endif %}
       </div>
