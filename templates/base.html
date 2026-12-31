@@ -38,6 +38,27 @@
     }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsMediaOrganization",
+    "name": "بافق‌فردا",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/",
+    "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'logo/logo-512.png' %}",
+    "description": "رسانه خبری-تحلیلی مستقل شهرستان بافق",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "بافق",
+      "addressRegion": "یزد",
+      "addressCountry": "IR"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "بافق"
+    },
+    "inLanguage": "fa-IR"
+  }
+  </script>
   {% block structured_data %}{% endblock %}
 
   <link rel="manifest" href="{% static 'manifest.json' %}">
