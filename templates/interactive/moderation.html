@@ -22,15 +22,15 @@
           <span class="meta"> — {{ report.real_author_name }}{% if report.is_anonymous %} (ناشناس در سایت){% endif %} — {{ report.created_at_jalali }}</span>
           {% if report.follow_up_requested %}<span class="followup-badge followup-badge-{{ report.follow_up_status }}">{{ report.get_follow_up_status_display }}</span>{% endif %}
         </div>
-        <div class="moderation-actions">
+        <div class="moderation-actions" style="flex-wrap:nowrap;overflow-x:auto;gap:.5rem;align-items:center;">
           <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش</a>
           <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
             {% csrf_token %}<input type="hidden" name="action" value="approve">
             <button type="submit" class="interactive-cta">تایید</button>
           </form>
-          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" class="moderation-form">
+          <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" style="display:flex;gap:.4rem;align-items:center;margin:0;">
             {% csrf_token %}<input type="hidden" name="action" value="reject">
-            <input type="text" name="reason" placeholder="دلیل رد (اختیاری)">
+            <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" style="width:12rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:inherit;">
             <button type="submit" class="moderation-btn moderation-btn-warn">رد</button>
           </form>
         </div>

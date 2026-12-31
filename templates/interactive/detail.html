@@ -31,18 +31,19 @@
   {% if is_moderator %}
     <section class="moderation-panel">
       <h2 class="moderation-title">پنل مدیریت گزارش</h2>
-      <div class="moderation-actions">
+      <div class="moderation-actions" style="flex-wrap:nowrap;overflow-x:auto;gap:.5rem;align-items:center;">
         <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
           {% csrf_token %}
           <input type="hidden" name="action" value="approve">
           <button type="submit" class="interactive-cta">تایید گزارش</button>
         </form>
-        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" class="moderation-form">
+        <form method="post" action="{% url 'interactive:report_moderate' report.pk %}" style="display:flex;gap:.4rem;align-items:center;margin:0;">
           {% csrf_token %}
           <input type="hidden" name="action" value="reject">
-          <textarea name="reason" rows="2" placeholder="دلیل رد (اختیاری)">{{ report.rejection_reason }}</textarea>
+          <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" value="{{ report.rejection_reason }}" style="width:14rem;padding:.7rem .9rem;border:1px solid var(--border);border-radius:.85rem;background:var(--card);color:inherit;">
           <button type="submit" class="moderation-btn moderation-btn-warn">رد گزارش</button>
         </form>
+        
         <a href="{% url 'interactive:report_edit' report.pk %}" class="moderation-btn">ویرایش گزارش</a>
         {% if report.status != "archived" %}
           <form method="post" action="{% url 'interactive:report_moderate' report.pk %}">
