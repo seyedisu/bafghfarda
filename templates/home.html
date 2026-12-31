@@ -1,28 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}صفحه اصلی{% endblock %}
+{% block title %}بافق فردا | اخبار بافق و شهرستان بافق{% endblock %}
 {% block route_title %}<a href="{% url "home:home" %}" class="nav-link">خانه</a>{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=16"><link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=8?v=8">{% endblock %}
 {% block extra_js %}<script src="{% static 'js/home.js' %}?v=7"></script>{% endblock %}
-{% block meta_description %}بافق‌فردا؛ رسانه خبری-تحلیلی مستقل شهرستان بافق. آخرین اخبار بافق، گزارش‌های شهروندی و نظرسنجی‌های محلی.{% endblock meta_description %}
-{% block og_title %}بافق‌فردا | صفحه اصلی{% endblock og_title %}
+{% block meta_description %}بافق فردا (بافق‌فردا)؛ رسانه خبری-تحلیلی مستقل شهرستان بافق. آخرین اخبار بافق، گزارش‌های شهروندی و نظرسنجی‌های محلی.{% endblock meta_description %}
+{% block og_title %}بافق فردا | بافق‌فردا{% endblock og_title %}
 {% block og_description %}آخرین اخبار، گزارش‌ها و نظرسنجی‌های شهرستان بافق{% endblock og_description %}
-{% block structured_data %}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "NewsMediaOrganization",
-    "name": "بافق‌فردا",
-    "url": "{{ request.scheme }}://{{ request.get_host }}/",
-    "description": "رسانه خبری-تحلیلی مستقل شهرستان بافق",
-    "inLanguage": "fa-IR"
-  }
-  </script>
-{% endblock structured_data %}
 
 {% block content %}
 <div class="view">
-  <h1 class="sr-only">بافق‌فردا؛ رسانه خبری-تحلیلی شهرستان بافق</h1>
+  <h1 class="sr-only">بافق فردا (بافق‌فردا)؛ رسانه خبری-تحلیلی مستقل شهرستان بافق</h1>
   {% if messages %}
     <div class="w-full max-w-[100rem] mx-auto px-4 pt-4">
       {% for message in messages %}<p class="interactive-message">{{ message }}</p>{% endfor %}
